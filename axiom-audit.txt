@@ -28,3 +28,14 @@
 'AEC.Univalence.certifiedBoolSolution' does not depend on any axioms
 'AEC.Univalence.swap_transports_marked_input' does not depend on any axioms
 'AEC.Univalence.swap_does_not_preserve_marked_input' does not depend on any axioms
+'AEC.Symmetry.CertifiedEquiv.symm' does not depend on any axioms
+'AEC.Symmetry.CertifiedEquiv.trans' does not depend on any axioms
+'AEC.Symmetry.witnessNatural_of_certificateNatural' does not depend on any axioms
+'AEC.Symmetry.witness_fixed_of_natural' does not depend on any axioms
+'AEC.Symmetry.no_natural_witness_of_no_common_fixed' does not depend on any axioms
+'AEC.Symmetry.no_natural_certificates_of_no_common_fixed' does not depend on any axioms
+'AEC.Symmetry.witnessNatural_of_unique_witness' does not depend on any axioms
+'AEC.Symmetry.certificateNatural_of_witnessNatural' does not depend on any axioms
+'AEC.Symmetry.natural_witnesses_iff_representative_fixed' does not depend on any axioms
+'AEC.Symmetry.natural_certificates_iff_representative_fixed' does not depend on any axioms
+'AEC.Symmetry.invariant_witness_without_invariant_certificate' does not depend on any axioms

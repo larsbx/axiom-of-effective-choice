@@ -778,3 +778,295 @@ end AEC.Univalence
 #print axioms AEC.Univalence.certifiedBoolSolution
 #print axioms AEC.Univalence.swap_transports_marked_input
 #print axioms AEC.Univalence.swap_does_not_preserve_marked_input
+
+namespace AEC.Univalence.TypeEquiv
+
+universe u v w
+variable {A : Type u} {B : Type v} {C : Type w}
+
+def refl (A : Type u) : TypeEquiv A A :=
+  ⟨id, id, fun _ => rfl, fun _ => rfl⟩
+
+def symm (e : TypeEquiv A B) : TypeEquiv B A :=
+  ⟨e.invFun, e.toFun, e.rightInv, e.leftInv⟩
+
+def trans (e : TypeEquiv A B) (f : TypeEquiv B C) : TypeEquiv A C where
+  toFun a := f.toFun (e.toFun a)
+  invFun c := e.invFun (f.invFun c)
+  leftInv a := (congrArg e.invFun (f.leftInv (e.toFun a))).trans (e.leftInv a)
+  rightInv c := (congrArg f.toFun (e.rightInv (f.invFun c))).trans (f.rightInv c)
+
+end AEC.Univalence.TypeEquiv
+
+namespace AEC.Symmetry
+
+open Univalence
+
+universe u v w
+variable {P : Problem.{u, v, w}}
+
+abbrev Fiber (P : Problem.{u, v, w}) (b : P.Input) :=
+  ZFCBoundary.LocalCertified P b
+
+abbrev Selector (P : Problem.{u, v, w}) := (b : P.Input) → Fiber P b
+
+/-- The equivalence acts on accepted witness–certificate pairs and projects
+    to the specified equivalence on witnesses. -/
+structure CertifiedEquiv (P : Problem.{u, v, w}) (b c : P.Input) where
+  witness : TypeEquiv (P.Witness b) (P.Witness c)
+  certified : TypeEquiv (Fiber P b) (Fiber P c)
+  projects : ∀ x, (certified.toFun x).1 = witness.toFun x.1
+
+namespace CertifiedEquiv
+
+variable {b c d : P.Input}
+
+def refl (b : P.Input) : CertifiedEquiv P b b :=
+  ⟨TypeEquiv.refl _, TypeEquiv.refl _, fun _ => rfl⟩
+
+def trans (e : CertifiedEquiv P b c) (f : CertifiedEquiv P c d) :
+    CertifiedEquiv P b d where
+  witness := e.witness.trans f.witness
+  certified := e.certified.trans f.certified
+  projects x :=
+    (f.projects (e.certified.toFun x)).trans (congrArg f.witness.toFun (e.projects x))
+
+def symm (e : CertifiedEquiv P b c) : CertifiedEquiv P c b where
+  witness := e.witness.symm
+  certified := e.certified.symm
+  projects y := by
+    have h : e.witness.toFun (e.certified.invFun y).1 = y.1 :=
+      (e.projects (e.certified.invFun y)).symm.trans
+        (congrArg (fun x : Fiber P c => x.1) (e.certified.rightInv y))
+    exact (e.witness.leftInv _).symm.trans (congrArg e.witness.invFun h)
+
+end CertifiedEquiv
+
+/-- Admitted equivalences are closed under identity, inverse, and composition. -/
+structure EquivalenceSystem (P : Problem.{u, v, w}) where
+  admits : ∀ {b c : P.Input}, CertifiedEquiv P b c → Prop
+  admitsRefl : ∀ b, admits (CertifiedEquiv.refl b)
+  admitsSymm : ∀ {b c} (e : CertifiedEquiv P b c), admits e → admits e.symm
+  admitsTrans : ∀ {b c d} (e : CertifiedEquiv P b c) (f : CertifiedEquiv P c d),
+    admits e → admits f → admits (e.trans f)
+
+def allEquivalences (P : Problem.{u, v, w}) : EquivalenceSystem P where
+  admits _ := True
+  admitsRefl _ := True.intro
+  admitsSymm _ _ := True.intro
+  admitsTrans _ _ _ _ := True.intro
+
+def WitnessNatural (G : EquivalenceSystem P) (pick : Rule P) : Prop :=
+  ∀ {b c} (e : CertifiedEquiv P b c), G.admits e →
+    e.witness.toFun (pick b) = pick c
+
+def CertificateNatural (G : EquivalenceSystem P) (pick : Selector P) : Prop :=
+  ∀ {b c} (e : CertifiedEquiv P b c), G.admits e →
+    e.certified.toFun (pick b) = pick c
+
+def WitnessFixed (G : EquivalenceSystem P) (b : P.Input) (a : P.Witness b) : Prop :=
+  ∀ (e : CertifiedEquiv P b b), G.admits e → e.witness.toFun a = a
+
+def CertificateFixed (G : EquivalenceSystem P) (b : P.Input) (x : Fiber P b) : Prop :=
+  ∀ (e : CertifiedEquiv P b b), G.admits e → e.certified.toFun x = x
+
+/-- Full invariance implies invariance of the selected witness. -/
+theorem witnessNatural_of_certificateNatural {G : EquivalenceSystem P} {pick : Selector P}
+    (natural : CertificateNatural G pick) : WitnessNatural G (fun b => (pick b).1) :=
+  fun e he => (e.projects (pick _)).symm.trans
+    (congrArg (fun x => x.1) (natural e he))
+
+/-- Each admitted automorphism fixes the witness selected at its input. -/
+theorem witness_fixed_of_natural {G : EquivalenceSystem P} {pick : Rule P}
+    (natural : WitnessNatural G pick) {b : P.Input}
+    (e : CertifiedEquiv P b b) (allowed : G.admits e) :
+    e.witness.toFun (pick b) = pick b :=
+  natural e allowed
+
+/-- The moving automorphism may depend on the proposed certified witness. -/
+theorem no_natural_witness_of_no_common_fixed (G : EquivalenceSystem P) (b : P.Input)
+    (moves : ∀ x : Fiber P b, ∃ (e : CertifiedEquiv P b b),
+      G.admits e ∧ e.witness.toFun x.1 ≠ x.1) :
+    ¬ Nonempty (Solution P (WitnessNatural G)) := by
+  intro h
+  obtain ⟨s⟩ := h
+  obtain ⟨e, allowed, moved⟩ := moves ⟨s.rule b, s.certificates b⟩
+  exact moved (witness_fixed_of_natural s.admissible e allowed)
+
+/-- A certificate natural at all equivalences gives a common fixed pair at every input. -/
+theorem no_natural_certificates_of_no_common_fixed
+    (G : EquivalenceSystem P) (b : P.Input)
+    (blocked : ∀ x : Fiber P b, ¬ CertificateFixed G b x) :
+    ¬ Nonempty {pick : Selector P // CertificateNatural G pick} := by
+  intro h
+  obtain ⟨⟨pick, natural⟩⟩ := h
+  exact blocked (pick b) (fun e he => natural e he)
+
+/-- It is enough that all accepted pairs project to the same witness at each target. -/
+theorem witnessNatural_of_unique_witness (G : EquivalenceSystem P)
+    (unique : ∀ b (x y : Fiber P b), x.1 = y.1) (pick : Selector P) :
+    WitnessNatural G (fun b => (pick b).1) := by
+  intro b c e _
+  exact (e.projects (pick b)).symm.trans (unique c (e.certified.toFun (pick b)) (pick c))
+
+private theorem fiber_eq_of_unique_certificate {b : P.Input}
+    (unique : ∀ a, Subsingleton (Certificate P b a))
+    {x y : Fiber P b} (same : x.1 = y.1) : x = y := by
+  obtain ⟨a, xCert⟩ := x
+  obtain ⟨a', yCert⟩ := y
+  change a = a' at same
+  subst a'
+  exact congrArg (Sigma.mk a) ((unique a).elim xCert yCert)
+
+/-- Once the witness agrees, uniqueness of accepted certificates gives full invariance. -/
+theorem certificateNatural_of_witnessNatural (G : EquivalenceSystem P) (pick : Selector P)
+    (natural : WitnessNatural G (fun b => (pick b).1))
+    (unique : ∀ b a, Subsingleton (Certificate P b a)) :
+    CertificateNatural G pick := by
+  intro b c e he
+  exact fiber_eq_of_unique_certificate (unique c) ((e.projects (pick b)).trans (natural e he))
+
+/-- Representatives and transports are given as data. Equivalences stay within
+    the designated component. -/
+structure OrbitCover (G : EquivalenceSystem P) where
+  Index : Type u
+  representative : Index → P.Input
+  orbit : P.Input → Index
+  sameOrbit : ∀ {b c} (e : CertifiedEquiv P b c), G.admits e → orbit b = orbit c
+  toInput : ∀ b, CertifiedEquiv P (representative (orbit b)) b
+  toInputAllowed : ∀ b, G.admits (toInput b)
+
+private theorem compare_images {X : Type u} {Y : Type v} {Z : Type w}
+    (a : TypeEquiv X Y) (d : TypeEquiv X Z) (e : TypeEquiv Y Z) (x : X)
+    (fixed : d.invFun (e.toFun (a.toFun x)) = x) :
+    e.toFun (a.toFun x) = d.toFun x :=
+  (d.rightInv _).symm.trans (congrArg d.toFun fixed)
+
+private theorem compare_witness_transports {G : EquivalenceSystem P} {I : Type u}
+    (rep : I → P.Input)
+    (fixed : ∀ i, {x : Fiber P (rep i) // WitnessFixed G (rep i) x.1})
+    {b c : P.Input} {i j : I} (same : i = j)
+    (a : CertifiedEquiv P (rep i) b) (ha : G.admits a)
+    (d : CertifiedEquiv P (rep j) c) (hd : G.admits d)
+    (e : CertifiedEquiv P b c) (he : G.admits e) :
+    e.witness.toFun (a.witness.toFun (fixed i).val.1) =
+      d.witness.toFun (fixed j).val.1 := by
+  cases same
+  let loop := (a.trans e).trans d.symm
+  have fixedLoop := (fixed i).property loop
+    (G.admitsTrans _ _ (G.admitsTrans a e ha he) (G.admitsSymm d hd))
+  exact compare_images a.witness d.witness e.witness _ fixedLoop
+
+/-- Given transports from representatives, invariant witnesses require exactly
+    a family of certified witnesses fixed by the representative automorphisms. -/
+theorem natural_witnesses_iff_representative_fixed (G : EquivalenceSystem P)
+    (O : OrbitCover G) :
+    Nonempty (Solution P (WitnessNatural G)) ↔
+      Nonempty ((i : O.Index) →
+        {x : Fiber P (O.representative i) // WitnessFixed G (O.representative i) x.1}) := by
+  constructor
+  · intro h
+    obtain ⟨s⟩ := h
+    exact ⟨fun i => ⟨⟨s.rule (O.representative i), s.certificates (O.representative i)⟩,
+      fun e he => s.admissible e he⟩⟩
+  · intro h
+    obtain ⟨fixed⟩ := h
+    let pick : Selector P :=
+      fun b => (O.toInput b).certified.toFun (fixed (O.orbit b)).val
+    refine ⟨⟨fun b => (pick b).1, ?_, fun b => (pick b).2⟩⟩
+    intro b c e he
+    change e.witness.toFun ((O.toInput b).certified.toFun (fixed (O.orbit b)).val).1 =
+      ((O.toInput c).certified.toFun (fixed (O.orbit c)).val).1
+    rw [(O.toInput b).projects, (O.toInput c).projects]
+    exact compare_witness_transports O.representative fixed (O.sameOrbit e he)
+      (O.toInput b) (O.toInputAllowed b) (O.toInput c) (O.toInputAllowed c) e he
+
+private theorem compare_transports {G : EquivalenceSystem P} {I : Type u}
+    (rep : I → P.Input)
+    (fixed : ∀ i, {x : Fiber P (rep i) // CertificateFixed G (rep i) x})
+    {b c : P.Input} {i j : I} (same : i = j)
+    (a : CertifiedEquiv P (rep i) b) (ha : G.admits a)
+    (d : CertifiedEquiv P (rep j) c) (hd : G.admits d)
+    (e : CertifiedEquiv P b c) (he : G.admits e) :
+    e.certified.toFun (a.certified.toFun (fixed i).val) =
+      d.certified.toFun (fixed j).val := by
+  cases same
+  let loop := (a.trans e).trans d.symm
+  have fixedLoop := (fixed i).property loop
+    (G.admitsTrans _ _ (G.admitsTrans a e ha he) (G.admitsSymm d hd))
+  exact compare_images a.certified d.certified e.certified _ fixedLoop
+
+/-- With the cover supplied, natural certified selectors exist exactly when a
+    family of common fixed certified pairs is supplied at the representatives. -/
+theorem natural_certificates_iff_representative_fixed (G : EquivalenceSystem P)
+    (O : OrbitCover G) :
+    Nonempty {pick : Selector P // CertificateNatural G pick} ↔
+      Nonempty ((i : O.Index) →
+        {x : Fiber P (O.representative i) // CertificateFixed G (O.representative i) x}) := by
+  constructor
+  · intro h
+    obtain ⟨⟨pick, natural⟩⟩ := h
+    exact ⟨fun i => ⟨pick (O.representative i), fun e he => natural e he⟩⟩
+  · intro h
+    obtain ⟨fixed⟩ := h
+    refine ⟨⟨fun b => (O.toInput b).certified.toFun (fixed (O.orbit b)).val, ?_⟩⟩
+    intro b c e he
+    exact compare_transports O.representative fixed (O.sameOrbit e he)
+      (O.toInput b) (O.toInputAllowed b) (O.toInput c) (O.toInputAllowed c) e he
+
+/- An invariant witness can carry certificates exchanged by a symmetry. -/
+def boolEvidenceProblem : Problem.{0, 0, 0} where
+  Code := Unit
+  WF _ := True
+  Witness _ := Unit
+  Eligible _ _ := True
+  Forbidden _ _ := False
+  Evidence _ _ := Bool
+  verify _ _ _ := true
+  verify_sound _ _ _ _ := ⟨True.intro, id⟩
+
+private def flipCertificate (b : boolEvidenceProblem.Input) (x : Fiber boolEvidenceProblem b) :
+    Fiber boolEvidenceProblem b :=
+  ⟨x.1, ⟨Benchmarks.swap x.2.evidence, rfl⟩⟩
+
+private theorem flipCertificate_twice (b : boolEvidenceProblem.Input)
+    (x : Fiber boolEvidenceProblem b) : flipCertificate b (flipCertificate b x) = x := by
+  obtain ⟨a, ⟨evidence, accepted⟩⟩ := x
+  cases evidence <;> rfl
+
+def flipEvidenceEquiv (b : boolEvidenceProblem.Input) : CertifiedEquiv boolEvidenceProblem b b where
+  witness := TypeEquiv.refl _
+  certified := ⟨flipCertificate b, flipCertificate b,
+    flipCertificate_twice b, flipCertificate_twice b⟩
+  projects _ := rfl
+
+theorem invariant_witness_without_invariant_certificate :
+    Nonempty (Solution boolEvidenceProblem (WitnessNatural (allEquivalences boolEvidenceProblem))) ∧
+      ¬ Nonempty {pick : Selector boolEvidenceProblem //
+        CertificateNatural (allEquivalences boolEvidenceProblem) pick} := by
+  constructor
+  · refine ⟨⟨fun _ => (), ?_, fun _ => ⟨false, rfl⟩⟩⟩
+    intro b c e _
+    change (e.witness.toFun () : Unit) = ()
+    exact @Subsingleton.elim Unit inferInstance _ _
+  · let b : boolEvidenceProblem.Input := ⟨(), True.intro⟩
+    apply no_natural_certificates_of_no_common_fixed (allEquivalences boolEvidenceProblem) b
+    intro x fixed
+    have same := congrArg
+      (fun y : Fiber boolEvidenceProblem b => y.2.evidence)
+      (fixed (flipEvidenceEquiv b) True.intro)
+    exact Benchmarks.swap_has_no_fixed_point x.2.evidence same
+
+end AEC.Symmetry
+
+#print axioms AEC.Symmetry.CertifiedEquiv.symm
+#print axioms AEC.Symmetry.CertifiedEquiv.trans
+#print axioms AEC.Symmetry.witnessNatural_of_certificateNatural
+#print axioms AEC.Symmetry.witness_fixed_of_natural
+#print axioms AEC.Symmetry.no_natural_witness_of_no_common_fixed
+#print axioms AEC.Symmetry.no_natural_certificates_of_no_common_fixed
+#print axioms AEC.Symmetry.witnessNatural_of_unique_witness
+#print axioms AEC.Symmetry.certificateNatural_of_witnessNatural
+#print axioms AEC.Symmetry.natural_witnesses_iff_representative_fixed
+#print axioms AEC.Symmetry.natural_certificates_iff_representative_fixed
+#print axioms AEC.Symmetry.invariant_witness_without_invariant_certificate
