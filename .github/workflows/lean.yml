@@ -1,0 +1,37 @@
+name: Lean
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Compile and audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Install Lean 4.36.0
+        shell: bash
+        run: |
+          toolchain="$RUNNER_TEMP/lean"
+          mkdir -p "$toolchain"
+          curl --fail --silent --show-error --location --retry 3 \
+            https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst \
+            --output "$RUNNER_TEMP/lean.tar.zst"
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" --strip-components=1 -C "$toolchain"
+          echo "$toolchain/bin" >> "$GITHUB_PATH"
+      - name: Check source and replay the axiom audit
+        shell: bash
+        run: |
+          lean --version | grep -F 'commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9'
+          sha256sum AEC.lean
+          lean -j 2 -o "$RUNNER_TEMP/AEC.olean" AEC.lean | tee "$RUNNER_TEMP/axiom-audit.txt"
+          diff -u axiom-audit.txt "$RUNNER_TEMP/axiom-audit.txt"

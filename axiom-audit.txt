@@ -1,0 +1,30 @@
+'AEC.Certificate.sound' does not depend on any axioms
+'AEC.Obstruction.sound' does not depend on any axioms
+'AEC.Reduction.comp_assoc' does not depend on any axioms
+'AEC.Reduction.comp_pullCertificates' does not depend on any axioms
+'AEC.Benchmarks.finiteSolution' depends on axioms: [propext]
+'AEC.Benchmarks.finiteMenuHasNoSolution' depends on axioms: [propext, Quot.sound]
+'AEC.Benchmarks.noFinitePrefixLeastSelector' depends on axioms: [propext]
+'AEC.Benchmarks.noIndexedEffectiveLeastSelector' does not depend on any axioms
+'AEC.Benchmarks.noEquivariantSelector' does not depend on any axioms
+'AEC.Reduction.identity_pullSolution' does not depend on any axioms
+'AEC.Reduction.comp_pullSolution' does not depend on any axioms
+'AEC.ZFCBoundary.labelledTwoPointSolution' does not depend on any axioms
+'AEC.ZFCBoundary.noSwapEquivariantCertifiedSelector' does not depend on any axioms
+'AEC.ZFCBoundary.ordinaryChoice_iff_unrestrictedAEC' does not depend on any axioms
+'AEC.ZFCBoundary.ordinaryChoice_classical' depends on axioms: [Classical.choice]
+'AEC.ZFCBoundary.finiteFamilyWitness' depends on axioms: [propext, Quot.sound]
+'AEC.ZFCBoundary.leastGraph_total_unique' depends on axioms: [propext, Quot.sound]
+'AEC.ZFCBoundary.leastSolutionFromDecisions' depends on axioms: [propext, Quot.sound]
+'AEC.ZFCBoundary.classicalLeastGraph_without_finitePrefixSelector' depends on axioms: [propext, Quot.sound]
+'AEC.ZFCBoundary.rawSymmetryHasSelector' does not depend on any axioms
+'AEC.ZFCBoundary.noRawSymmetrySelectorRespectingSwap' does not depend on any axioms
+'AEC.ZFCBoundary.indexedLeast_test_correct' depends on axioms: [propext, Quot.sound]
+'AEC.ZFCBoundary.noEffectiveIndexedLeastViaHalting' depends on axioms: [propext, Quot.sound]
+'AEC.Univalence.noNaturalBareSelector' does not depend on any axioms
+'AEC.Univalence.native_transport_cannot_swap' does not depend on any axioms
+'AEC.Univalence.uniqueWitness_transport' does not depend on any axioms
+'AEC.Univalence.pickAccepted_sound' does not depend on any axioms
+'AEC.Univalence.certifiedBoolSolution' does not depend on any axioms
+'AEC.Univalence.swap_transports_marked_input' does not depend on any axioms
+'AEC.Univalence.swap_does_not_preserve_marked_input' does not depend on any axioms
