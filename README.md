@@ -21,3 +21,16 @@ lean --version
 lean -j 2 -o /tmp/AEC.olean AEC.lean > /tmp/aec-axiom-audit.txt
 diff -u axiom-audit.txt /tmp/aec-axiom-audit.txt
 ```
+
+## Complex square roots
+
+[ComplexAEC.lean](ComplexAEC.lean) applies certified selection to the action of field automorphisms on `ℂ`. Complex conjugation fixes `−1` and moves every square root of it. Over any specified domain, a certified square-root selector commuting with field automorphisms between points of that domain exists exactly when every input `z` has a square root in `ℚ(z)`. The selector uses the first passing rational expression in a fixed enumeration. Its verifier requires the exact square equation.
+
+The [complex axiom audit](complex-axiom-audit.txt) records 15 more declarations. Each depends transitively on `propext`, `Classical.choice`, and `Quot.sound`. The 41 core receipts are identical to the symmetry milestone. The extension uses Mathlib at the commit pinned in [lakefile.toml](lakefile.toml). The selector is formalized using classical exact tests on complex inputs.
+
+```sh
+lake exe cache get Mathlib.Analysis.Complex.Polynomial.Basic Mathlib.FieldTheory.Galois.Infinite Mathlib.RingTheory.AlgebraicIndependent.Adjoin Mathlib.Algebra.MvPolynomial.Equiv Mathlib.Data.Finsupp.Encodable Mathlib.Tactic.NormNum
+lake build AEC
+lake env lean -j 2 ComplexAEC.lean > /tmp/aec-complex-audit.txt
+diff -u complex-axiom-audit.txt /tmp/aec-complex-audit.txt
+```
