@@ -85,7 +85,7 @@ lake env python test_candidates.py
 
 The two arrays encode $m$ and the coefficients of $Y^2-X$ in ascending powers of $Y$. Enter fractions as quoted strings. The program factors over the exact number field, extracts roots of linear factors, orders their reduced rational coordinates independently of embeddings, and uses polynomial division to propose quotients. Lean rechecks the generated finite scan by kernel reduction. Compare the emitted rational input with the intended one when using an external producer.
 
-The optional Python implementation has no Lean proof of input translation, factorization completeness, ordering or termination. An empty result from **candidates.py** remains unknown even if a factorization routine reports no linear factors. A complete general decision procedure would need a certified root-covering algorithm, for example verified factorization with an irreducibility certificate for each remaining nonlinear factor. Merely multiplying proposed factors back together would leave this gap.
+The optional Python implementation has no Lean proof of input translation, factorization completeness, ordering or termination. An empty result from **candidates.py** remains unknown even if a factorization routine reports no linear factors. The [general Lean search](#how-can-we-certify-every-algebraic-input) below supplies a separate, certified fallback.
 
 ## When can a failed scan prove absence?
 
@@ -128,7 +128,7 @@ For a nonzero target the fixed-field result of #3 identifies the invariant roots
 | **resolve_found**, **resolve_natural**, **resolve_complete** | A hit is valid whenever $m(z)=0$. Interpreted values commute with automorphisms on the same input data. An accepted cover rules out the unknown verdict. |
 | **sqrt_two_exclusion** | The quartic example discharges the generator hypotheses directly for either conjugate of $\sqrt2$. |
 
-**Input boundary.** The public mathematical conclusion about absence assumes a genuine minimal polynomial. The general Lean checker takes the lower coefficients of this monic polynomial, in increasing order. It does not certify arbitrary input minimality. Giving a reducible annihilator can give a wrong field degree. For example $X(X^2-2)$ annihilates $\sqrt2$ yet its degree is three. The degree-two polynomial $Y^2-2$ has roots in the actual field even though two does not divide three. The optional Python reader rejects reducible inputs, and the standalone quadratic algorithm proves its own validity test.
+**Input boundary.** The public mathematical conclusion about absence assumes a genuine minimal polynomial. The Eisenstein checker takes the lower coefficients of this monic polynomial, in increasing order. It does not certify arbitrary input minimality. Giving a reducible annihilator can give a wrong field degree. For example $X(X^2-2)$ annihilates $\sqrt2$ yet its degree is three. The degree-two polynomial $Y^2-2$ has roots in the actual field even though two does not divide three. The optional Python reader rejects reducible inputs, and the standalone quadratic algorithm proves its own validity test.
 
 **Output boundary.** The marked input, coefficients and ordered candidate list are retained under transport. Reordering the list can change the selected sign. The first passing local certificate wins even if a separate coverage proof fails. A failed scan with missing or rejected coverage evidence returns **unknown**. Repeated entries establish multiplicity in a product and do not imply distinct roots.
 
@@ -145,15 +145,70 @@ python test_coverage.py
 
 The command-line producer accepts the **full** monic input, including the final 1. Its output removes that 1 for the Lean interface. All coefficient arrays are constant term first. The inner lists encode polynomials in $X$, and the outer list indexes powers of $Y$. Use integers or quoted rational fractions. Compare the emitted data against the intended input. The generated equality is a computation on those codes. The general theorem requires the semantic hypotheses above.
 
-### What remains open
+## How can we certify every algebraic input?
 
-The checker terminates by structural recursion over finite lists and total arithmetic. The untrusted producer has no formal termination or coverage guarantee. A finite shift search and an Eisenstein test can miss genuine exclusions. The supplied search for $Y^2-3$ over $\mathbb Q(\sqrt2)$ illustrates an unknown result. The degree of $Y^2-3$ divides two, which is a necessary condition for membership and does not imply membership.
+The finite Eisenstein search in [#4](https://github.com/larsbx/axiom-of-effective-choice/pull/4) leaves $Y^2-3$ over $K=\mathbb Q(\sqrt2)$ unknown. Degree two divides $[K:\mathbb Q]=2$, so degree alone cannot exclude $\sqrt3$. Shift the root by the marked generator. For $w^2=3$ and $z^2=2$, the sum $w+z$ satisfies
 
-There is a route to a more general certificate format. The following argument is mathematical, with no Lean completeness claim. For a root $w\notin K$, choose rational $c$ so $w+cz$ generates $\mathbb Q(w,z)$ over $\mathbb Q$. Such a $c$ exists by the [primitive element argument for separable extensions](https://kconrad.math.uconn.edu/blurbs/galoistheory/separable1.pdf). In fact distinct embeddings can collide on $w+cz$ for at most one $c$ per pair. This generator has degree strictly larger than $d$. Its rational minimal polynomial, evaluated at $Y+cz$, is an exclusion of the required kind if arbitrary rational irreducibility proofs are admitted. Repeating these exclusions and the field-root linear factors with adequate multiplicities yields a product divisible by the target in $K[Y]$. Lifting the quotient gives $H$, and coefficientwise divisibility by $m$ gives $R$. A complete implementation would need a broader rational irreducibility verifier and a terminating construction of these witnesses. The current executable accepts only the Eisenstein fragment.
+$$
+B(T)=T^4-10T^2+1.
+$$
+
+Indeed $((w+z)^2-5)^2=4w^2z^2=24$. Once we certify that $B$ is irreducible, its degree four excludes $w+z$ from $K$. Consequently $w$ also lies outside $K$. The exact identity checked in [the replay](GeneralReplay.lean) is
+
+$$
+B(Y+X)=(Y^2-3)(Y^2+4XY+6X^2-7)+(X^2-2)(X^2+4XY+10).
+$$
+
+The empty menu therefore proves absence. The same idea works for all nonzero targets, including ones with repeated factors or with a mixture of field roots and roots outside $K$.
+
+### Why a rational shift always exists
+
+Let $w$ be any root of a nonzero target over $K$. Then $w$ is algebraic over $\mathbb Q$, since $K/\mathbb Q$ is finite. For conjugates $w',z'$ with $z'\ne z$, the equality $w'+cz'=w+cz$ forbids just one value of $c$ if we want the sum to distinguish the two pairs. Avoid the finite set of ratios $-(w'-w)/(z'-z)$ using a rational $c$. Every automorphism fixing the sum then fixes $z$ and hence $w$. The algebraic fixed-field theorem from #3 puts both elements in $\mathbb Q(w+cz)$.
+
+[PrimitiveShift.lean](PrimitiveShift.lean) proves **primitive_shift_eq**, the equality $\mathbb Q(w+cz)=\mathbb Q(w,z)$. If $w\notin K$, this is a strict extension of $K$. **shift_degree** shows that the minimal polynomial of the sum has degree strictly greater than $d$. The new checker uses this strict inequality. The more permissive nondivisibility test in the Eisenstein checker remains sound.
+
+### What verifies rational irreducibility?
+
+[Kronecker.lean](Kronecker.lean) takes a rational polynomial $P$, an integer coefficient list for $A$, a nonzero rational $a$ and distinct integers $x_i$. It checks $A=aP$, positive degree, nonzero sample values and at least as many points as the length of the integer list minus one. Trailing zeros can only increase that requirement.
+
+If $A=GH$ with both factors of positive degree in $\mathbb Z[T]$, then both degrees are smaller than the sample count. At each $x_i$, the value of either factor is a signed divisor of $A(x_i)$. For each possible first value $v$, the algorithm replaces every remaining possible value $b$ at $y$ by $(b-v)/(y-x_1)$. It recurses and reconstructs $v+(T-x_1)Q$. **interpolate_complete** proves this enumerates every polynomial of the required degree matching the allowed values. The checker keeps positive-degree integral candidates and rejects if any pair multiplies back to $A$.
+
+Gauss's lemma applied to the primitive part of $A$ justifies the passage from a rational factorization to an integer one, including nonunit content. Conversely a rationally irreducible polynomial cannot have such a pair. Denominators can always be cleared and a nonzero polynomial has only finitely many integer roots. Together **kronecker_sound** and **kronecker_complete** prove
+
+$$
+\operatorname{Irreducible}(P)\quad\Longleftrightarrow\quad
+\exists s,\ \mathrm{kronecker}(P,s)=\mathrm{true}.
+$$
+
+One failed witness proves nothing about reducibility. **RootCert.valid_iff** also lets this checker establish that the proposed monic input is a minimal polynomial of some algebraic generator. Interpreting the output at a specified $z$ still requires the corresponding minimal-polynomial equality.
+
+### From one root to a complete cover
+
+[GeneralCover.lean](GeneralCover.lean) proves **general_complete** by induction over irreducible factors of $F(z,Y)$. Choose a complex root $w$ of the current factor $f$.
+
+- If $w\in K$, use a local certificate for the original target and include its linear factor.
+- Otherwise, include $B(Y+cz)$ for the shift above and certify the rational minimal polynomial $B$ with a Kronecker witness.
+
+In both cases the chosen polynomial vanishes at $w$. The minimal polynomial over $K$ is associated to $f$, so $f$ divides the chosen polynomial. Multiplying the divisibilities at each induction step preserves multiplicity. The unit case uses an empty product. The resulting product is a multiple of $F(z,Y)$ in $K[Y]$.
+
+**equation_surjective** lifts the quotient to a bivariate rational code $H$. Each coefficient of the product minus $FH$ vanishes at $z$. **lift_correction** divides each coefficient by $m$ to obtain $R$. This supplies all the data tested by **verifyGeneral**. In the other direction **general_field** proves that every field root occurs on any accepted menu. The new proof uses the same exact coefficient arithmetic and local check as #4.
+
+### What terminates and what remains costly?
+
+[Generate.lean](Generate.lean) implements two searches. Both try the finite ordered hints and then enumerate all finite evidence via Mathlib's **Encodable** instances. Surjectivity supplies a finite index for each witness. **Nat.find** uses the decidable Boolean test and a proof of existence. The proof is erased at runtime. No factorization oracle or bound on shifts is assumed.
+
+| Entry point | Required proof | Guarantee |
+|---|---|---|
+| **generateCover** | A valid marked presentation with nonzero specialized target | **cover_terminates** and **generated_cover_ok** give an accepted full cover. |
+| **generate**, **select** | A valid monic presentation | **terminates** and **generated_ok** give a checked local hit or a checked cover. The zero equation admits a local certificate for zero. |
+| **select_sound**, **select_absent_iff** | Interpret the marked input at $z$ with the stated minimal polynomial and algebraicity | A hit is a fixed root. Absence is equivalent to nonexistence of a fixed root. |
+| **select_natural** | Same rational codes and ordered hints | Interpreting the selected expression commutes with every field automorphism of $\mathbb C$. |
+
+The fallback closes the existence and termination gap for these Lean interfaces. Its enumeration index can be enormous, and the interpolation tree can grow exponentially. For substantial inputs, supply a witness first. Hints can change which root wins. The proofs provide no time or memory bound suitable for deployment. The optional Python producer still searches only the earlier fragment. Its parser, factorization routine and stopping behavior remain outside the proof.
 
 ## What the audit shows
 
-The base is [#3 at 80823d7](https://github.com/larsbx/axiom-of-effective-choice/commit/80823d7f7342e4037462d83ac75901630777f763). The Lean 4.36.0 and Mathlib pins are unchanged. The old 56 declarations retain their receipts.
+The original executable fragment started from [#3 at 80823d7](https://github.com/larsbx/axiom-of-effective-choice/commit/80823d7f7342e4037462d83ac75901630777f763). The Lean 4.36.0 and Mathlib pins are unchanged. The old 56 declarations retain their receipts.
 
 | Additional audit | Declarations | Transitive dependencies |
 |---|---:|---|
@@ -171,3 +226,19 @@ The coverage extension adds 75 checked declarations. The [arithmetic and result 
 Lean checks 14 example verdicts and 12 successful cover checks by kernel reduction. The 14 controls include altered multipliers, altered corrections, missing signs, lost multiplicity, invalid primes, wrong shifts, a degree that divides the field degree, and a surviving valid local hit. Two examples deliberately have no cover. One returns zero on the identically zero equation and one remains unknown.
 
 The optional command **python check_coverage.py** checks exact polynomial identities independently of the Lean implementation. It adds 36 targets of the form $(Y-X)^k(Y^2-X)$ for $m=X^d-p$, with $d$ from 2 through 5, $p$ in $\{2,3,5\}$ and $k$ from 0 through 2. The 50 targets gave 48 accepted covers, and all 240 altered certificates were rejected in the computational check. These extra computations give no general guarantee of producer completeness.
+
+### General search audit
+
+The base for this extension is [#4 at 15628bc](https://github.com/larsbx/axiom-of-effective-choice/commit/15628bc88f1fb7b7e5edf45bc76b9d11600ddefd). The 219 earlier receipts and both version pins are unchanged. The five additional receipts bring the total to **309 declarations**.
+
+| Receipt | Entries | Verification scope |
+|---|---:|---|
+| [Kronecker](kronecker-axiom-audit.txt) | 27 | Exact interpolation, integer factors, Gauss's lemma and both directions of the rational test |
+| [Primitive shift](shift-axiom-audit.txt) | 7 | Conjugate separation, generated-field equality and strict degree growth |
+| [General cover](general-cover-axiom-audit.txt) | 24 | Exclusions, multiplicity, lifting and coverage in both directions |
+| [Generation](generate-axiom-audit.txt) | 19 | Input validity, exhaustive search, soundness, absence and transport |
+| [Controls](general-controls-axiom-audit.txt) | 13 | Scaled rationals, invalid samples, reducible inputs, menu errors and the shifted quartic |
+
+Of the 90 additions, seven use no axioms, one uses only **propext**, three use **propext** and **Quot.sound**, and 79 use all three standard dependencies. This includes **Classical.choice** in the proof dependencies of the searches. No extra axiom, admitted proof or native decision oracle appears.
+
+**shifted_quartic** checks the exact certificate by kernel reduction at the four points $0,2,-2,4$. **sqrt_three_exclusion** derives the invariant-root obstruction for every complex $z$ with $z^2=2$. Separately the executable replay tries the hints, rejects three altered quartic proofs, finds the marked root of $Y-X$, and searches without hints on the zero equation. It supplies the quartic witness explicitly. The general unhinted termination result comes from the proof.
