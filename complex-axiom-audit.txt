@@ -1,0 +1,17 @@
+'AEC.ComplexCase.exists_extension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.ComplexCase.algebraic_fixed_mem_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.ComplexCase.root_fixed_iff_mem_generated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.ComplexCase.fixed_root_exists_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.ComplexCase.conjugation_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.ComplexCase.root_certificate_subsingleton' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.ComplexCase.no_natural_root_on_domain_containing_neg_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'AEC.ComplexCase.expressionAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.ComplexCase.admissible_iff_exists_passing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.ComplexCase.passes_map_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.ComplexCase.selectOnAdmissible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.ComplexCase.natural_root_selector_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.ComplexCase.neg_one_root_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.ComplexCase.neg_one_not_admissible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.ComplexCase.four_admissible' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -13,7 +13,7 @@ jobs:
   audit:
     name: Compile and audit
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -35,3 +35,15 @@ jobs:
           sha256sum AEC.lean
           lean -j 2 -o "$RUNNER_TEMP/AEC.olean" AEC.lean | tee "$RUNNER_TEMP/axiom-audit.txt"
           diff -u axiom-audit.txt "$RUNNER_TEMP/axiom-audit.txt"
+
+      - name: Fetch pinned Mathlib dependencies
+        shell: bash
+        run: |
+          mapfile -t imports < <(sed -n 's/^import \(Mathlib[^ ]*\)$/\1/p' ComplexAEC.lean)
+          lake exe cache get "${imports[@]}"
+      - name: Compile the complex case and replay its axiom audit
+        shell: bash
+        run: |
+          lake build AEC
+          lake env lean -j 2 -o "$RUNNER_TEMP/ComplexAEC.olean" ComplexAEC.lean |
+            diff -u complex-axiom-audit.txt -
