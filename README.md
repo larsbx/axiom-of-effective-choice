@@ -34,3 +34,65 @@ lake build AEC
 lake env lean -j 2 ComplexAEC.lean > /tmp/aec-complex-audit.txt
 diff -u complex-axiom-audit.txt /tmp/aec-complex-audit.txt
 ```
+
+## Executable algebraic selection
+
+For a quadratic input with minimal polynomial `X² − tX + n`, run the exact
+selector on its trace and norm. A result `[a,b]` means `a + b z` for the
+distinguished root `z`. The same code works for either conjugate. The
+[distillation](DISTILLATION.md) explains why the procedure is complete.
+
+```sh
+lake build ExactKernel
+lake env lean --run Select.lean 6 1       # root [-1/2, 1/2]
+lake env lean --run Select.lean 0 -2      # absent
+lake env lean --run Select.lean 3 2       # reducible, exit 2
+```
+
+[ExactKernel.lean](ExactKernel.lean) runs with Std alone. [ExactAEC.lean](ExactAEC.lean)
+packages the validated rule as an AEC solution and [ExactComplex.lean](ExactComplex.lean)
+connects it to the fixed-root criterion. This replaces classical search on the
+quadratic fragment. The original proof for arbitrary complex domains remains intact.
+
+### Certifying a failed polynomial search
+
+For general algebraic generators, [RootCertificates.lean](RootCertificates.lean)
+gives the original local proof format. [CoverageKernel.lean](CoverageKernel.lean)
+checks a list of root certificates and a polynomial identity that excludes
+unlisted field roots. [Coverage.lean](Coverage.lean) derives the coverage
+premise and proves the absence verdict under the minimal-polynomial hypothesis.
+The [worked quartic example](DISTILLATION.md#when-can-a-failed-scan-prove-absence)
+explains why the result over the degree-two field is decisive.
+
+```bash
+lake build Coverage CoverageFixtures CoverageControls
+python coverage_producer.py '[-2,0,1]' '[[0,-1],[],[1]]' > /tmp/CoverReplay.lean
+lake env lean /tmp/CoverReplay.lean
+python test_coverage.py
+```
+
+The Python commands use SymPy 1.14.0. The Lean checks use the committed
+[fixtures](CoverageFixtures.lean) and [negative controls](CoverageControls.lean)
+without invoking Python. A rejected cover and a failed local search give
+`unknown`, which leaves the mathematical question open. The general absence
+theorem requires a genuine minimal polynomial. A computed verdict by itself
+does not discharge that premise.
+
+### Reproduce the audits
+
+Run from the repository root in Bash with the pinned toolchain.
+
+```bash
+mapfile -t imports < <(sed -n 's/^import \(Mathlib[^ ]*\)$/\1/p' *.lean | sort -u)
+lake exe cache get "${imports[@]}"
+lake env bash verify-exact.sh
+```
+
+The original exact-root extension covers 83 project declarations and five standard
+library probes. Separate fixtures cover the polynomial coverage extension. The older 41 core and 15 complex receipts are unchanged.
+See the [audit table](DISTILLATION.md#what-the-audit-shows) for the dependency breakdown.
+
+The audit now covers 219 declarations in ten modules. The 75 coverage entries
+include 14 generated verdicts, 12 successful coverage checks and 14 controls.
+Use `python check_coverage.py` for an additional exact-arithmetic cross-check
+on 50 targets. This optional check has no role in the Lean proof.
