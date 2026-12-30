@@ -28,22 +28,12 @@ jobs:
             --output "$RUNNER_TEMP/lean.tar.zst"
           tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" --strip-components=1 -C "$toolchain"
           echo "$toolchain/bin" >> "$GITHUB_PATH"
-      - name: Check source and replay the axiom audit
+      - name: Check toolchain and fetch pinned Mathlib dependencies
         shell: bash
         run: |
           lean --version | grep -F 'commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9'
-          sha256sum AEC.lean
-          lean -j 2 -o "$RUNNER_TEMP/AEC.olean" AEC.lean | tee "$RUNNER_TEMP/axiom-audit.txt"
-          diff -u axiom-audit.txt "$RUNNER_TEMP/axiom-audit.txt"
-
-      - name: Fetch pinned Mathlib dependencies
-        shell: bash
-        run: |
-          mapfile -t imports < <(sed -n 's/^import \(Mathlib[^ ]*\)$/\1/p' ComplexAEC.lean)
+          sha256sum *.lean
+          mapfile -t imports < <(sed -n 's/^import \(Mathlib[^ ]*\)$/\1/p' *.lean | sort -u)
           lake exe cache get "${imports[@]}"
-      - name: Compile the complex case and replay its axiom audit
-        shell: bash
-        run: |
-          lake build AEC
-          lake env lean -j 2 -o "$RUNNER_TEMP/ComplexAEC.olean" ComplexAEC.lean |
-            diff -u complex-axiom-audit.txt -
+      - name: Replay all ten axiom audits and exercise the executable
+        run: lake env bash verify-exact.sh

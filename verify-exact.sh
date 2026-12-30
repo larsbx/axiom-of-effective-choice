@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# From the repository root, after cache retrieval, run lake env bash verify-exact.sh
+set -euo pipefail
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+export LEAN_PATH="$tmp:${LEAN_PATH:-}"
+audit() {
+  local mod="$1" fixture="$2"
+  lean -j 2 -o "$tmp/$mod.olean" "$mod.lean" > "$tmp/$mod.txt" ||
+    { cat "$tmp/$mod.txt"; return 1; }
+  diff -u "$fixture" "$tmp/$mod.txt"
+  if grep -E 'sorryAx|ofReduceBool|trustCompiler' "$tmp/$mod.txt"; then return 1; fi
+  printf '%s passed (%s declarations)\n' "$mod" "$(grep -c "^'" "$tmp/$mod.txt")"
+}
+audit AEC axiom-audit.txt
+audit ComplexAEC complex-axiom-audit.txt
+audit ExactKernel kernel-axiom-audit.txt
+audit ExactAEC exact-axiom-audit.txt
+audit ExactComplex exact-complex-axiom-audit.txt
+audit RootCertificates polynomial-axiom-audit.txt
+audit CoverageKernel cover-kernel-axiom-audit.txt
+audit Coverage coverage-axiom-audit.txt
+audit CoverageFixtures cover-fixtures-axiom-audit.txt
+audit CoverageControls cover-controls-axiom-audit.txt
+run_case() {
+  local status="$1" expected="$2" result code=0
+  shift 2
+  result="$(lean --run Select.lean "$@" 2>&1)" || code=$?
+  printf 'trace %s norm %s -> %s (exit %s)\n' "$1" "$2" "$result" "$code"
+  [[ "$code" == "$status" && "$result" == "$expected" ]]
+}
+run_case 0 'root [-1/2, 1/2]' 6 1
+run_case 0 'absent' 0 -2
+run_case 0 'root [-1/4, 1]' 3/2 1/16
+run_case 2 'invalid (reducible quadratic)' 3 2
+run_case 2 'usage: Select.lean trace norm (integers or a/b, b > 0)' 1/0 1
