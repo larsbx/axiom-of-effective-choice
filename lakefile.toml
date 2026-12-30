@@ -1,5 +1,5 @@
 name = "aec"
-defaultTargets = ["AEC", "ComplexAEC", "ExactKernel", "ExactAEC", "ExactComplex", "RootCertificates", "CoverageKernel", "Coverage", "CoverageFixtures", "CoverageControls"]
+defaultTargets = ["AEC", "ComplexAEC", "ExactKernel", "ExactAEC", "ExactComplex", "RootCertificates", "CoverageKernel", "Coverage", "CoverageFixtures", "CoverageControls", "Kronecker", "PrimitiveShift", "GeneralCover", "Generate", "GeneralControls"]
 
 [[require]]
 name = "mathlib"
@@ -35,3 +35,18 @@ name = "CoverageFixtures"
 
 [[lean_lib]]
 name = "CoverageControls"
+
+[[lean_lib]]
+name = "Kronecker"
+
+[[lean_lib]]
+name = "PrimitiveShift"
+
+[[lean_lib]]
+name = "GeneralCover"
+
+[[lean_lib]]
+name = "Generate"
+
+[[lean_lib]]
+name = "GeneralControls"

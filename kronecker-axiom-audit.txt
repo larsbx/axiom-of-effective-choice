@@ -1,0 +1,27 @@
+'AEC.RootCert.equalCode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.positiveDegree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.atInt' does not depend on any axioms
+'AEC.RootCert.divisorsAt' depends on axioms: [propext, Quot.sound]
+'AEC.RootCert.Grid' does not depend on any axioms
+'AEC.RootCert.differences' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.interpolate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.equalCode_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.positiveDegree_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.atInt_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.divisorsAt_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.interpolate_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.grid' depends on axioms: [propext, Quot.sound]
+'AEC.RootCert.integralCode' does not depend on any axioms
+'AEC.RootCert.candidates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.liftInt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Witness' does not depend on any axioms
+'AEC.RootCert.kronecker' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private.Kronecker.0.AEC.RootCert.injQ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.integral_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.candidate_of_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.scalar_irred' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.gauss_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.kronecker_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.sample_points' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.clear_denominators' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.kronecker_complete' depends on axioms: [propext, Classical.choice, Quot.sound]

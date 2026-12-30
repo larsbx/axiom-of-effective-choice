@@ -78,6 +78,31 @@ without invoking Python. A rejected cover and a failed local search give
 theorem requires a genuine minimal polynomial. A computed verdict by itself
 does not discharge that premise.
 
+### Complete search for algebraic generators
+
+[Kronecker.lean](Kronecker.lean) verifies arbitrary rational irreducibility
+certificates by signed-divisor interpolation. [PrimitiveShift.lean](PrimitiveShift.lean)
+shows how a rational shift separates every root outside the field.
+[GeneralCover.lean](GeneralCover.lean) proves that every nonzero specialized
+target has a checkable cover, including all multiplicities needed for divisibility.
+
+[Generate.lean](Generate.lean) provides two executable searches. Given a valid
+monic presentation, `AEC.RootCert.select` returns a certified root or proves
+absence, including for constant and zero targets. For a nonzero target,
+`generateCover` returns a full cover. Both try ordered hints first and then
+enumerate finite evidence. Enumeration is provably terminating and can be
+impractically slow. The Python search above retains its finite limits.
+
+```bash
+lake build GeneralControls
+lake env lean --run GeneralReplay.lean
+```
+
+[GeneralControls.lean](GeneralControls.lean) includes the shifted quartic for
+`Y² − 3` over `ℚ(√2)`. [GeneralReplay.lean](GeneralReplay.lean) exercises the
+search, including altered identities and an unhinted zero equation.
+See the [proof and assumptions](DISTILLATION.md#how-can-we-certify-every-algebraic-input).
+
 ### Reproduce the audits
 
 Run from the repository root in Bash with the pinned toolchain.
@@ -92,7 +117,7 @@ The original exact-root extension covers 83 project declarations and five standa
 library probes. Separate fixtures cover the polynomial coverage extension. The older 41 core and 15 complex receipts are unchanged.
 See the [audit table](DISTILLATION.md#what-the-audit-shows) for the dependency breakdown.
 
-The audit now covers 219 declarations in ten modules. The 75 coverage entries
+The first ten modules cover 219 declarations. The five new audits cover 90 more. The 75 coverage entries
 include 14 generated verdicts, 12 successful coverage checks and 14 controls.
 Use `python check_coverage.py` for an additional exact-arithmetic cross-check
 on 50 targets. This optional check has no role in the Lean proof.

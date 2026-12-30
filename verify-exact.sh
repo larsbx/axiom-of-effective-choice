@@ -22,6 +22,12 @@ audit CoverageKernel cover-kernel-axiom-audit.txt
 audit Coverage coverage-axiom-audit.txt
 audit CoverageFixtures cover-fixtures-axiom-audit.txt
 audit CoverageControls cover-controls-axiom-audit.txt
+audit Kronecker kronecker-axiom-audit.txt
+audit PrimitiveShift shift-axiom-audit.txt
+audit GeneralCover general-cover-axiom-audit.txt
+audit Generate generate-axiom-audit.txt
+audit GeneralControls general-controls-axiom-audit.txt
+lean -j 2 --run GeneralReplay.lean
 run_case() {
   local status="$1" expected="$2" result code=0
   shift 2

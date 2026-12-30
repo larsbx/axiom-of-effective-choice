@@ -1,0 +1,7 @@
+'AEC.RootCert.conjugate_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.fixed_in_simple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.primitive_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.primitive_shift_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.strict_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.shift_algebraic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.shift_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
