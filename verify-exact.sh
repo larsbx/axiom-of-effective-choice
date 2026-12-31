@@ -58,6 +58,7 @@ audit GeometricComparison geometric-comparison-axiom-audit.txt
 audit GeometricCost geometric-cost-axiom-audit.txt
 audit FiniteFillings finite-fillings-axiom-audit.txt
 audit UniformFillings uniform-fillings-axiom-audit.txt
+lean -j 2 FullComparison.lean
 audit ComplexAEC complex-axiom-audit.txt
 audit ExactKernel kernel-axiom-audit.txt
 audit ExactAEC exact-axiom-audit.txt
