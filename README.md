@@ -24,9 +24,12 @@ proves that the winding map admits an additive section in the
 [integral singular homology](GeometricSection.lean) of the shrinking
 wedge. [HurewiczOne.lean](HurewiczOne.lean) proves the degree-one
 comparison with based loops. [WordTraversal.lean](WordTraversal.lean)
-realizes every coherent word by a continuous loop. The full equivariant
-identification with words depends on the three geometric conditions
-in [ProjectionBounds.lean](ProjectionBounds.lean).
+realizes every coherent word by a continuous loop. The [comparison map](GeometricComparison.lean)
+is surjective, equivariant and winding-preserving. Its injectivity remains
+open. [GeometricCost.lean](GeometricCost.lean) proves that the exact
+minimum number of external marks is the continuum for both all-ones
+lifts and additive sections under circle permutations. See the
+[proof and remaining separation question](DISTILLATION.md#what-can-symmetry-rule-out-on-the-geometric-earring).
 
 ## Verification
 
@@ -225,11 +228,12 @@ The original exact-root extension covers 83 project declarations and five standa
 library probes. Separate fixtures cover the polynomial coverage extension. The older 41 core and 15 complex receipts are unchanged.
 See the [audit table](DISTILLATION.md#what-the-audit-shows) for the dependency breakdown.
 
-The 72 receipts cover 1,252 entries, including 72 for the accelerator,
+The 81 receipts cover 1,361 entries, including 72 for the accelerator,
 115 for the adaptive generator, 76 for single-evaluation recovery, 125
 for the bit-bounded generator, 36 for quantitative symmetry, 31 for authorized marking,
 72 for supplier authority and finite decoding, 169 for cardinal information and impossibility,
-and 247 for singular homology and additive sections. The 75 coverage entries
+247 for singular homology and additive sections, and 109 for the geometric
+comparison and information cost. The 75 coverage entries
 include 14 generated verdicts, 12 successful coverage checks and 14 controls.
 Use `python check_coverage.py` for an additional exact-arithmetic cross-check
 on 50 targets. This optional check has no role in the Lean proof.

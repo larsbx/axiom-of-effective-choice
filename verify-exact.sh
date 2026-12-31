@@ -47,6 +47,15 @@ audit WindingComparison winding-comparison-axiom-audit.txt
 audit WordTraversal word-traversal-axiom-audit.txt
 audit FiniteProjections finite-projections-axiom-audit.txt
 audit ProjectionBounds projection-bounds-axiom-audit.txt
+audit BouquetCover bouquet-cover-axiom-audit.txt
+audit TurnLift turn-lift-axiom-audit.txt
+audit FiniteFreeness finite-freeness-axiom-audit.txt
+audit Excursions excursions-axiom-audit.txt
+audit ExcursionWords excursion-words-axiom-audit.txt
+audit QuietLoops quiet-loops-axiom-audit.txt
+audit ExcursionBounds excursion-bounds-axiom-audit.txt
+audit GeometricComparison geometric-comparison-axiom-audit.txt
+audit GeometricCost geometric-cost-axiom-audit.txt
 audit ComplexAEC complex-axiom-audit.txt
 audit ExactKernel kernel-axiom-audit.txt
 audit ExactAEC exact-axiom-audit.txt

@@ -1,0 +1,3 @@
+'AEC.Earring.Bouquet.travel_letter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Earring.Bouquet.travel_list' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Earring.Bouquet.free' depends on axioms: [propext, Classical.choice, Quot.sound]

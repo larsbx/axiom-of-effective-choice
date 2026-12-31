@@ -1094,8 +1094,8 @@ distinguished by the input. The following steps are checked in Lean.
 
 Prescribing all windings leaves two questions. Can one lift *every*
 sequence by one additive rule? Can such a rule respect the symmetries?
-Lean proves the first for both models. It also proves the obstruction
-to the second for words. Here is the status for the geometric model.
+Lean proves existence and the obstruction to invariant selection for
+both models. Here is the status for the geometric model.
 
 | Statement | Lean result | Extra hypothesis |
 |---|---|---|
@@ -1104,8 +1104,10 @@ to the second for words. Here is the status for the geometric model.
 | Both groups modulo their winding kernels agree | **visible**, **visible_spec** | None |
 | Existence of an additive isomorphism over the windings is equivalent to isomorphism of the kernels | **comparison_iff** | None |
 | Every coherent word has a continuous realization with the prescribed finite projections and winding | **Traversal.realizes**, **geometric_winding** | None |
-| The geometric section cost is exactly continuum | **threshold_sections** | Freeness and boundedness below |
-| The full comparison respects circle permutations and winding | **singular_comparison** | Freeness, boundedness and separation below |
+| Finite words act faithfully and every loop has a coherent word | **Bouquet.free**, **coverage** | None |
+| The homology map is onto and preserves winding and permutations | **readCycle_onto**, **readCycle_winds**, **readCycle_natural** | None |
+| The geometric lift and section costs are exactly continuum | **lifts_iff**, **sections_iff** | None |
+| The homology map is an equivariant isomorphism over the windings | **singularEquiv_spec** | **HomologySeparation** |
 
 **What is the space?** [EarringSpace.lean](EarringSpace.lean) takes the
 subspace of $(\mathbb R/\mathbb Z)^{\mathbb N}$ where at most one
@@ -1189,8 +1191,8 @@ winding sequences. This construction takes a representative word as input.
 Descent to word classes would require control of null homotopies.
 
 [FiniteProjections.lean](FiniteProjections.lean) and
-[ProjectionBounds.lean](ProjectionBounds.lean) isolate three remaining
-statements about the shrinking wedge.
+[ProjectionBounds.lean](ProjectionBounds.lean) isolate three
+statements about the shrinking wedge. The first two are now proved.
 
 1. **Freeness.** The homomorphism **interpret** from the ordinary free
    group on the circles to the based loop group is injective.
@@ -1211,14 +1213,88 @@ two such large sets proves coherence before reduction.
 **presentation_iff** proves these three statements together are necessary
 and sufficient for a fundamental group isomorphism compatible with
 finite retractions and the standard turns on finite words.
-**singular_comparison** derives the equivariant additive isomorphism over
-the windings from them. The proof supplies the **Reading** data of
-[EarringComparison.lean](EarringComparison.lean) and proves the singleton
-normalization **Calibrated**. Freeness and boundedness alone give an
-equivariant surjection on homology and the exact threshold for sections.
-The obstruction passes to any proposed selector through that surjection.
-These three geometric obligations remain unproved here. None is assumed
-for either splitting theorem or the realization of words by loops.
+
+**Freeness is proved.** [BouquetCover.lean](BouquetCover.lean) constructs
+a discrete covering for each finite alphabet. One open chart misses the
+halfway points on the marked circles. The other consists of those circles
+with their common origin removed. Sheets are labeled by free-group
+elements. On each punctured circle the change of chart is the identity
+on the first half and right multiplication by the circle generator on
+the second half, in the direction back to the origin chart.
+[TurnLift.lean](TurnLift.lean) checks continuity of an explicit lifted
+turn, including its endpoints. Monodromy then reads a positive turn as
+the generator and a negative turn as its inverse.
+[FiniteFreeness.lean](FiniteFreeness.lean) chooses an alphabet containing
+both finite words under comparison. Equal based loop classes transport
+the identity sheet to the same sheet, so the words agree in the free group.
+
+**Boundedness is proved.** Fix a loop $p$ and a circle $i$.
+[Excursions.lean](Excursions.lean) takes each time the loop hits the
+halfway point and finds the last visit to the origin before that time and
+the first visit afterwards. Between these endpoints the loop stays on
+circle $i$ by connectedness. The half-turn times form a compact set, so
+finitely many open excursion intervals cover them. Fix this finite
+collection $F_i$ once for each $i$.
+
+[ExcursionWords.lean](ExcursionWords.lean) assigns each such interval
+$e$ a finite word $L_e$ on its circle using the circle winding isomorphism.
+[QuietLoops.lean](QuietLoops.lean) contracts loops missing every halfway
+point by scaling centered real representatives towards zero. This is
+continuous coordinate by coordinate and fixes the common origin.
+[ExcursionBounds.lean](ExcursionBounds.lean) cuts at the endpoints of
+a selected excursion and recurses on the disjoint collections to its
+left and right. If no marked halfway point is reached the projected
+piece contracts. Thus for each finite $s$ and any larger initial
+alphabet, the number of letters retained on $s$ before cancellation
+is bounded by
+$$
+\sum_{e\in\bigcup_{i\in s}F_i} |L_e|.
+$$
+This proves **bounded** and hence **coverage**. No uniform bound over
+all loops is needed.
+
+### What can symmetry rule out on the geometric earring?
+
+[GeometricComparison.lean](GeometricComparison.lean) now gives surjective
+maps **readLoop** and **readCycle**. A geometric loop maps to the identity
+word exactly when all of its finite retractions are null homotopic.
+The induced map on integral singular homology preserves every winding
+coordinate and commutes with circle permutations. Both maps give
+isomorphisms after quotienting by their respective kernels.
+
+[GeometricCost.lean](GeometricCost.lean) proves, without an injectivity
+hypothesis, that the exact minimum alphabet size for each of the following
+selection tasks is the continuum.
+
+* Choose an integral homology class with winding one on every circle.
+* Choose an additive section of the winding homomorphism on all integer sequences.
+
+For the lower bound, the equivariant homology map sends each geometric
+lift to a word lift. Evaluating a section on the constant sequence of
+ones first produces such a geometric lift. Any decoder on a smaller
+alphabet would therefore contradict the word lower bound. For the upper
+bound, take the orbit of one existing output. There are at most continuum
+many permutations. In fact **lift_orbit** and **section_orbit** give
+equality for *every* output. Translating one lift orbit into the winding
+kernel also proves **kernel_lower**.
+
+Both problems have grade **uncountable** under the specified permutation
+action. They have solutions, and no internally supplied invariant mark
+suffices. An external alphabet with an appropriate action can attain
+the bound. Cardinality alone does not guarantee a decoder for a prescribed
+action or an authorized source of the marks.
+
+**What remains for injectivity?** The equivalence **presentation**
+reduces the full fundamental group presentation to **Separates**.
+For the specific homology map **readCycle**, **injective_iff** proves a
+more targeted criterion. Each loop whose finite retractions are null
+homotopic must represent zero in the abelianization of the based loop
+group. This is **HomologySeparation**. Full separation implies it.
+**singularEquiv_spec** supplies an equivariant winding-preserving
+isomorphism under this degree-one hypothesis. Neither form of separation
+has been proved here. The cost theorems and both additive splittings are
+independent of those hypotheses.
+
 The classical background is
 [Eda and Kawamura, Theorems 3.1 and 3.2](https://doi.org/10.1112/S0024610700001071).
 Neither theorem is imported as an axiom.
@@ -1409,3 +1485,17 @@ The reading and calibration assumptions occur as theorem arguments.
 | [Winding](geometric-winding-axiom-audit.txt), [nested loops](nested-loops-axiom-audit.txt) and [section](geometric-section-axiom-audit.txt) | 49 |
 | [Comparison](winding-comparison-axiom-audit.txt) | 18 |
 | [Word realization](word-traversal-axiom-audit.txt), [finite projections](finite-projections-axiom-audit.txt) and [bounds](projection-bounds-axiom-audit.txt) | 55 |
+
+### Geometric comparison and cost audit
+
+The [first comparison development](https://github.com/larsbx/axiom-of-effective-choice/commit/db9a1d3383dbe9f6529c32b972c0a5e7766dc462)
+is extended by **109 declarations in nine receipts**, for a total of
+**1,361 entries across 81 audits**. The sheet type uses no axioms,
+the chart change uses **propext** and **Quot.sound**, and the remaining
+107 entries also use **Classical.choice**. No separation axiom is added.
+
+| Receipts | Entries |
+|---|---:|
+| [Cover](bouquet-cover-axiom-audit.txt), [turn lift](turn-lift-axiom-audit.txt) and [freeness](finite-freeness-axiom-audit.txt) | 44 |
+| [Excursions](excursions-axiom-audit.txt), [words](excursion-words-axiom-audit.txt), [contraction](quiet-loops-axiom-audit.txt) and [bounds](excursion-bounds-axiom-audit.txt) | 38 |
+| [Comparison](geometric-comparison-axiom-audit.txt) and [information cost](geometric-cost-axiom-audit.txt) | 27 |
