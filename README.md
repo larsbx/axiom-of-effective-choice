@@ -16,6 +16,8 @@ When orbit representatives and equivalences from the representatives are given a
 
 [FiniteDecoder.lean](FiniteDecoder.lean) builds an equivariant decoder or returns a blocking mark. [Supplier.lean](Supplier.lean) checks scoped grants and revocations and finds an authorized scheme within a bit budget. See the [authority assumptions and exact guarantees](DISTILLATION.md#who-may-supply-a-mark-and-how-do-we-decode-it) and [executable replay](SupplierReplay.lean).
 
+[CardinalInformation.lean](CardinalInformation.lean) and [Impossibility.lean](Impossibility.lean) prove a sharp cardinal threshold and classify five disjoint grades. [GradeExamples.lean](GradeExamples.lean) exercises all five, including split and nonsplit extensions, free ultrafilters and the Hawaiian earring in a countable word model. See [the proofs and topological boundary](DISTILLATION.md#when-is-selection-absolutely-impossible).
+
 ## Verification
 
 The module compiles on Lean 4.36.0 with warnings treated as errors. The [axiom audit](axiom-audit.txt) records the transitive dependencies of all 41 named declarations. Thirty-one have no axiom dependencies, including the 11 symmetry declarations. Nine use `propext`, with seven of those also using `Quot.sound`. Only `AEC.ZFCBoundary.ordinaryChoice_classical` uses `Classical.choice`. The equivalence with ordinary family choice uses the stated premises of its two implications.
@@ -213,10 +215,10 @@ The original exact-root extension covers 83 project declarations and five standa
 library probes. Separate fixtures cover the polynomial coverage extension. The older 41 core and 15 complex receipts are unchanged.
 See the [audit table](DISTILLATION.md#what-the-audit-shows) for the dependency breakdown.
 
-The 46 receipts cover 836 entries, including 72 for the accelerator,
+The 56 receipts cover 1,005 entries, including 72 for the accelerator,
 115 for the adaptive generator, 76 for single-evaluation recovery, 125
-for the bit-bounded generator, 36 for quantitative symmetry, 31 for authorized marking
-and 72 for supplier authority and finite decoding. The 75 coverage entries
+for the bit-bounded generator, 36 for quantitative symmetry, 31 for authorized marking,
+72 for supplier authority and finite decoding, and 169 for cardinal information and impossibility. The 75 coverage entries
 include 14 generated verdicts, 12 successful coverage checks and 14 controls.
 Use `python check_coverage.py` for an additional exact-arithmetic cross-check
 on 50 targets. This optional check has no role in the Lean proof.

@@ -1,5 +1,5 @@
 name = "aec"
-defaultTargets = ["AEC", "Quantitative", "EvidenceGap", "Authorized", "AuthorizedExamples", "FiniteDecoder", "Supplier", "SupplierControls", "ComplexAEC", "ExactKernel", "ExactAEC", "ExactComplex", "RootCertificates", "CoverageKernel", "Coverage", "CoverageFixtures", "CoverageControls", "Kronecker", "PrimitiveShift", "GeneralCover", "Generate", "GeneralControls", "FastArithmetic", "FastProposal", "FastGenerate", "FastControls", "SpanSolve", "Relations", "RationalFactors", "AdaptiveCover", "AdaptiveGenerate", "AdaptiveControls", "Radix", "Separate", "Recover", "GridFree", "Direct", "Work", "RadixControls", "BitRoot", "BitFraction", "BitGenerate", "BitCost", "BitSound", "BitSelect", "BitControls"]
+defaultTargets = ["AEC", "Quantitative", "EvidenceGap", "Authorized", "AuthorizedExamples", "FiniteDecoder", "Supplier", "SupplierControls", "CardinalInformation", "Impossibility", "ExtensionSplitting", "FreeUltrafilter", "WildOrbit", "EarringWords", "Winding", "WildHomology", "WildExtension", "GradeExamples", "ComplexAEC", "ExactKernel", "ExactAEC", "ExactComplex", "RootCertificates", "CoverageKernel", "Coverage", "CoverageFixtures", "CoverageControls", "Kronecker", "PrimitiveShift", "GeneralCover", "Generate", "GeneralControls", "FastArithmetic", "FastProposal", "FastGenerate", "FastControls", "SpanSolve", "Relations", "RationalFactors", "AdaptiveCover", "AdaptiveGenerate", "AdaptiveControls", "Radix", "Separate", "Recover", "GridFree", "Direct", "Work", "RadixControls", "BitRoot", "BitFraction", "BitGenerate", "BitCost", "BitSound", "BitSelect", "BitControls"]
 
 [[require]]
 name = "mathlib"
@@ -143,3 +143,33 @@ name = "BitSelect"
 
 [[lean_lib]]
 name = "BitControls"
+
+[[lean_lib]]
+name = "CardinalInformation"
+
+[[lean_lib]]
+name = "Impossibility"
+
+[[lean_lib]]
+name = "ExtensionSplitting"
+
+[[lean_lib]]
+name = "FreeUltrafilter"
+
+[[lean_lib]]
+name = "WildOrbit"
+
+[[lean_lib]]
+name = "EarringWords"
+
+[[lean_lib]]
+name = "Winding"
+
+[[lean_lib]]
+name = "WildHomology"
+
+[[lean_lib]]
+name = "WildExtension"
+
+[[lean_lib]]
+name = "GradeExamples"

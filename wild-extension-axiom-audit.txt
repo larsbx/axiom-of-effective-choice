@@ -1,0 +1,21 @@
+'AEC.Wild.Base' does not depend on any axioms
+'AEC.Wild.H' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Wild.sigma' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Wild.ones' does not depend on any axioms
+'AEC.Wild.block' does not depend on any axioms
+'AEC.Wild.block_filter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Wild.follow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Wild.realize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Wild.realize_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Wild.onto' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Wild.value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Wild.kernel_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Wild.shear_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Wild.algebraic_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Wild.pull' depends on axioms: [propext, Quot.sound]
+'AEC.Wild.push' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Wild.sectionAction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Wild.atOnes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Wild.geometric_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Wild.geometric_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Wild.enumeration' depends on axioms: [propext, Classical.choice, Quot.sound]

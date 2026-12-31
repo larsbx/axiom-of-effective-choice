@@ -1,0 +1,13 @@
+'AEC.Wild.Bit' does not depend on any axioms
+'AEC.Wild.Table' does not depend on any axioms
+'AEC.Wild.Perm' does not depend on any axioms
+'AEC.Wild.homogeneous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Wild.index' does not depend on any axioms
+'AEC.Wild.index_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Wild.before' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Wild.flip' does not depend on any axioms
+'AEC.Wild.invol' depends on axioms: [propext]
+'AEC.Wild.switches' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Wild.readAt' depends on axioms: [Quot.sound]
+'AEC.Wild.Tournament' does not depend on any axioms
+'AEC.Wild.separated' depends on axioms: [propext, Classical.choice, Quot.sound]

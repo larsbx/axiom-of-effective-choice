@@ -1,0 +1,18 @@
+'AEC.Information.Decodes' does not depend on any axioms
+'AEC.Information.Fits' depends on axioms: [propext, Quot.sound]
+'AEC.Information.fits_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Information.absolute_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Information.one_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Information.Internal' does not depend on any axioms
+'AEC.Information.internal_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Information.project' depends on axioms: [propext, Quot.sound]
+'AEC.Information.finite_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Information.no_finite_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Information.no_countable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Information.minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Information.attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Information.threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Information.transitive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Information.unmarked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Information.pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Information.no_universal_budget' depends on axioms: [propext, Classical.choice, Quot.sound]

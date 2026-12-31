@@ -937,6 +937,168 @@ for its epoch. The proofs assume those inputs. They do not establish
 identity, snapshot freshness, non-replay within an epoch or the supplier's
 ability to obtain a mark. The budget measures mark storage alone.
 
+## When is selection absolutely impossible?
+
+Consider the two projections $\mathbb Z/4\to\mathbb Z/2$ and
+$\mathbb Z^2\to\mathbb Z$ onto the residue and second coordinate.
+The first has no additive section. For the second, each integer $k$
+gives a section $n\mapsto(kn,n)$. A shear adds an arbitrary integer to
+$k$. There is no fixed section, and no finite alphabet can select one
+equivariantly. A countably infinite alphabet works. These are different
+obstructions even with unlimited computation.
+
+Fix one presented input, its admitted automorphism group $G$ and the
+$G$-set $X$ of valid outputs. Specify whether an output is a witness
+or a witness with accepted evidence. A mark space $M$ is nonempty.
+Every mark must decode, and the decoder must commute with $G$.
+The budget counts possible external marks. It measures neither the
+length of a program nor the cost of producing or verifying a mark.
+
+### Five mutually exclusive grades
+
+[Impossibility.lean](Impossibility.lean) proves **classify**. Every
+instance has exactly one of the following grades under unrestricted
+external supply. [GradeExamples.lean](GradeExamples.lean) checks every row.
+
+| Grade | Test | Example |
+|---|---|---|
+| Empty | No valid output | Additive section of reduction modulo two from $\mathbb Z/4$ |
+| Internal | Some output is fixed | Unique unit witness |
+| Finite positive cost | No fixed output, some finite orbit | Unmarked Boolean pair, two marks |
+| Countably infinite | No finite orbit, some countable orbit | Integer projection, $\aleph_0$ marks |
+| Uncountable | Inhabited, no countable orbit | Free ultrafilter or all-ones winding lift, each $2^{\aleph_0}$ |
+
+[CardinalInformation.lean](CardinalInformation.lean) proves **absolute_iff**.
+Only the empty case fails for every external cardinal budget. Indeed,
+$M=X$ with the identity decoder always works for inhabited outputs.
+Restricting the allowed grade changes the question.
+
+* **Internal impossibility** holds for an inhabited $X$ without a fixed
+  point. A mark produced equivariantly from the unchanged input is fixed
+  by its automorphisms. Any equivariant decoder preserves that property.
+  Conversely, a fixed output itself provides a fixed mark. This proves
+  **internal_iff**, including arbitrarily large intermediate alphabets.
+* **Policy impossibility** holds when every authorized alphabet has some
+  mark $m$ such that no candidate $x$ satisfies $G_m\le G_x$.
+  **policy_iff** extends the earlier finite-alphabet test to all
+  cardinalities. Policy is a separate axis. Even a nonempty policy
+  authorizing every publicly fixed label space fails on the Boolean pair.
+  The previously verified supplier checks decide a finite policy given as data.
+
+### Exact cardinal threshold
+
+For inhabited $X$ the minimum exists, is attained and satisfies
+
+$$
+\mu_G(X)=\min_{x\in X}|Gx|,\qquad
+\mathrm{Fits}(\kappa)\iff \mu_G(X)\le\kappa.
+$$
+
+For any mark $m$, equivariance puts all of $Gf(m)$ in the image of $f$.
+Conversely, any orbit supplies an alphabet with its inclusion as decoder.
+The proof uses Lean cardinals, with marks and outputs at the same universe
+level. The group may be in another universe. The empty case has no numeric
+minimum. **finite_iff** recovers the unrestricted finite policy exactly at
+$2^b$ marks. A countably infinite alphabet allows unbounded finite strings.
+An uncountable minimum rules out all such encodings for this fixed instance.
+
+For the full permutation action on any nonempty set, the minimum is the
+cardinality of the set. Given any proposed bound $\kappa$, its representative
+type's power set defeats the bound by Cantor's theorem (**no_universal_budget**).
+Forgetting evidence preserves feasibility when the projection is equivariant.
+In **evidence_bound** one unit witness has a continuum of required mark
+values when it must carry an interchangeable winding lift as evidence.
+The evidence in this example is an abstract type with a group action.
+
+### Splittings and extension classes
+
+[ExtensionSplitting.lean](ExtensionSplitting.lean) works directly with
+homomorphisms of abelian groups. For $p:E\to B$, let $A=\ker p$ and let
+$i:A\hookrightarrow E$ be inclusion. A section $s$ makes $p$ surjective.
+Given $s$, every other section is uniquely $s+ih$ for $h:B\to A$ additive.
+The shear $T_h(e)=e+ihp(e)$ fixes both ends of the extension.
+**all_shears** proves that these exhaust the endpoint-fixing automorphisms
+in the split case. The resulting action on sections is free and transitive.
+
+$$
+\mu(\mathrm{Splitting}(p))=|\mathrm{Hom}(B,A)|.
+$$
+
+**invariant_iff** gives the trivial-Hom test. **finite_bits** gives the
+sharp binary width for finite Hom. The integer plane realizes the countable
+case. In the cyclic example Lean checks the injection by doubling, exactness
+and surjectivity. Every lift of one has order four, ruling out a section.
+In the usual language of extensions, the vanishing of the given extension
+class in $\mathrm{Ext}^1(B,A)$ means that a splitting exists. The Lean
+statements use sections directly and do not develop derived functors.
+
+### A stronger ultrafilter example
+
+[FreeUltrafilter.lean](FreeUltrafilter.lean) models free ultrafilters as
+ultrafilters extending the cofinite filter on a countably infinite set.
+The finite partition argument forces arbitrarily many images of any one
+ultrafilter. **continuum_orbit** gives the exact size of every orbit.
+
+Identify the underlying set with all finite binary strings. An infinite
+binary stream permutes the strings by flipping the indicated bits up to
+each string's length. If two streams differ at position $k$, their images
+of the ultrafilter cannot coincide. A common image would choose a bit at
+$k$, and both inverse images of that bit would be large in the original
+ultrafilter. Their intersection misses every string longer than $k$.
+Only finitely many shorter strings remain. This contradicts freeness.
+There are continuum many streams and at most continuum many permutations.
+Existence of the initial ultrafilter uses classical choice.
+
+### The Hawaiian earring in a countable word model
+
+An input prescribes winding number one around each shrinking circle.
+The admitted group permutes the circles with orientations preserved.
+A particular enumeration gives a traversal. No enumeration is
+distinguished by the input. The following steps are checked in Lean.
+
+1. [EarringWords.lean](EarringWords.lean) defines a word by coherent lists
+   of signed letters on every finite alphabet. Restriction deletes letters
+   **before** cancellation. Group elements agree when every restricted
+   list agrees **after** free reduction. Multiplication concatenates words.
+   The group admits relabeling and Lean forms its abelianization.
+2. [Winding.lean](Winding.lean) evaluates each two-letter projection in the
+   integer Heisenberg group. The first two coordinates give signed windings.
+   The third records ordered pairs. Its multiplication law adds the mixed
+   term $x_1 y_2$. Using the group law even on the diagonal accounts for
+   inverse letters. Modulo two, opposite off-diagonal entries differ
+   whenever the two windings are both one.
+3. [WildHomology.lean](WildHomology.lean) quotients binary matrices by
+   the subgroup with finitely many distinct rows. The mixed term has at
+   most two rows, so the comparison map becomes a homomorphism into an
+   abelian group. Equal abelianization classes have a difference matrix
+   with finitely many distinct rows (**finite_rows**).
+4. [WildOrbit.lean](WildOrbit.lean) proves the required Ramsey lemma using
+   a free ultrafilter. On a homogeneous subsequence, swapping adjacent
+   pairs changes their mutual comparisons while preserving comparisons
+   between pairs. Repeat each stream bit on infinitely many pairs using
+   the natural-number pairing function. A differing bit forces infinitely
+   many distinct difference rows. Thus distinct streams give distinct
+   classes. **orbit_size** proves that every all-ones lift has exactly
+   continuum many images. **enumeration** gives an external decoder.
+5. [WildExtension.lean](WildExtension.lean) supplies a word for every
+   integer winding sequence, proving surjectivity. Subtracting one lift
+   embeds its orbit in the kernel. Evaluation at coordinate zero then
+   embeds the kernel into the shear group. Under circle permutations a
+   section evaluated at the constant sequence of ones yields a lift
+   equivariantly. Both actions therefore exclude every countable alphabet.
+   Given an additive section, the permutation cost is exactly continuum.
+
+**Topological boundary.** The checked group is the abelianization of the
+specified word model. [Eda and Kawamura, Theorems 3.1 and 3.2](https://doi.org/10.1112/S0024610700001071)
+give the classical context for the free σ-product presentation and the
+splitting of the winding map. The comparison with singular homology of the
+geometric space, compatibility with its homeomorphisms, and the construction
+of an additive section remain outside this Lean development. **presentation**
+states the precise equivariant equivalence of lift spaces sufficient to
+transport the threshold. **realize_spec** gives a set-theoretic right
+inverse. **geometric_exact** takes an additive section explicitly.
+No topological comparison or splitting is installed as an axiom.
+
 ## What the audit shows
 
 The original executable fragment started from [#3 at 80823d7](https://github.com/larsbx/axiom-of-effective-choice/commit/80823d7f7342e4037462d83ac75901630777f763). The Lean 4.36.0 and Mathlib pins are unchanged. The old 56 declarations retain their receipts.
@@ -1082,3 +1244,24 @@ three use only **propext**, 26 use **propext** and **Quot.sound**, and
 The three-axiom group includes **plan** and **plan_iff**.
 Earlier receipts and version pins are unchanged. The IO driver is
 exercised separately from the axiom count.
+
+### Cardinal information and impossibility audit
+
+Starting from [#12 at 74be3ca](https://github.com/larsbx/axiom-of-effective-choice/commit/74be3caf08c0dfb4357d4b17e26d7ea1903d7f0e),
+the ten new receipts add **169 declarations**, bringing the total to
+**1,005 entries across 56 audits**. Of the additions, 20 use no axioms,
+four use only **propext**, one uses only **Quot.sound**, 22 use those
+two and 122 also use **Classical.choice**. The last group includes the
+classification, the minimum theorem and both continuum orbit proofs.
+
+| Receipts | Entries |
+|---|---:|
+| [Cardinal budgets](cardinal-information-axiom-audit.txt) and [grades](impossibility-axiom-audit.txt) | 32 |
+| [Splittings](extension-splitting-axiom-audit.txt) and [ultrafilters](free-ultrafilter-axiom-audit.txt) | 40 |
+| [Ramsey and separation](wild-orbit-axiom-audit.txt) and [words](earring-words-axiom-audit.txt) | 26 |
+| [Winding](winding-axiom-audit.txt), [homology model](wild-homology-axiom-audit.txt) and [sections](wild-extension-axiom-audit.txt) | 57 |
+| [Grade examples](grade-examples-axiom-audit.txt) | 14 |
+
+The earlier receipts and dependency pins are unchanged. These are
+classical existence and obstruction theorems. They make no claim of
+an executable test on arbitrary infinite inputs.

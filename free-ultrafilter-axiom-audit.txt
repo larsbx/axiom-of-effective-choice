@@ -1,0 +1,13 @@
+'AEC.FreeChoice.Free' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.FreeChoice.freeExists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.FreeChoice.freeAction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.FreeChoice.blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.FreeChoice.infinite_orbits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.FreeChoice.impossible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.FreeChoice.Strings' does not depend on any axioms
+'AEC.FreeChoice.mask' does not depend on any axioms
+'AEC.FreeChoice.mask_twice' depends on axioms: [propext, Quot.sound]
+'AEC.FreeChoice.bitAt' does not depend on any axioms
+'AEC.FreeChoice.long' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.FreeChoice.continuum_orbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.FreeChoice.exact_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
