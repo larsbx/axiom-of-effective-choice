@@ -852,6 +852,91 @@ They assume an external supplier and unrestricted equivariant decoding.
 Obtaining the mark, proving a real supplier has authority, and finding
 efficient decoders uniformly across inputs remain separate questions.
 
+## Who may supply a mark and how do we decode it?
+
+Consider two schemes on four marks arranged in two rows. A swap exchanges
+the two possible certificates. In the first scheme it also exchanges both
+entries in each row. In the second it leaves the entire second row fixed.
+Both schemes cost two bits. Only the first can select certificates
+equivariantly. Even a mark in the working row of the second scheme must
+be refused because #11 requires one rule for the whole scheme.
+
+### Supplier authority at use time
+
+[Supplier.lean](Supplier.lean) separates the authenticated sender supplied
+by the caller from the supplier named in a message. The verifier supplies
+the trusted catalog and a current snapshot. The catalog binds each identifier
+to the mark type, action and finite presentation. A grant names the supplier,
+context, epoch and scheme. It covers the entire mark space.
+
+**check_iff** proves that the Boolean check succeeds exactly when the sender
+matches, the context and epoch are current, the scheme is permitted, and
+the exact grant is present and unrevoked. Revocation wins even if the grant
+is still listed. **revoked_denied** covers every supplied mark. Each
+dispatch checks the snapshot again, including after a successful plan.
+
+| Dispatch result | Exact condition |
+|---|---|
+| **denied** | The authority check fails, even if the scheme also has a structural obstruction. |
+| **blocked** with a mark | Authority holds, but the scheme admits no equivariant decoder. Every output is moved by some symmetry fixing the returned mark. |
+| **selected** with a value | Authority holds and a total equivariant decoder exists. The result is the synthesized decoder's value at the supplied mark. |
+
+These are **denied_iff**, **blocked_iff**, **blocked_sound**, **complete**
+and **selected_iff**. For accepted AEC pairs, **certified_sound** also
+proves validity of the returned witness. **equivariant** transports
+successful selections with the group action while the authority inputs,
+catalog and list order stay fixed.
+
+### Finite synthesis
+
+[FiniteDecoder.lean](FiniteDecoder.lean) takes ordered lists of group
+elements, marks and outputs with Lean proofs of coverage. The actions and
+equality tests on marks and outputs must be executable. A repeated list
+entry is harmless. An empty output space makes every mark a blocker.
+
+1. For each mark $m$, search the output list for an $x$ satisfying
+   $gm=m\Rightarrow gx=x$ for every listed group element. If none works,
+   return the first blocking mark with a proof.
+2. On success, decode a query by finding the first listed representative
+   $r$ that can reach $m$. Choose the first compatible output $x$ at $r$
+   and the first transporter $t$ with $tr=m$. Return $tx$.
+
+The first representative is constant across the orbit. Any two
+transporters differ by a symmetry fixing that representative and hence
+its chosen output. This proves **natural**. The search uses finite list
+operations and never enumerates functions. **synthesis_iff** proves
+success exactly when a total equivariant function exists. The returned
+function computes on demand. Reordering the presentation may change
+which compatible choice it makes.
+
+### Planning under a bit budget
+
+For a given sender and header, the policy consists of the catalog schemes
+with live authority. **plan** scans the permitted identifiers before
+receiving a mark. It checks authority, the ceiling binary logarithm of
+the number of distinct marks, and compatibility. **plan_iff** proves
+that it returns an identifier exactly when the resulting #11 policy
+satisfies **Fits** at the specified width. **plan_sound** gives the width
+bound and successful dispatch on every mark under that snapshot.
+The first fitting identifier need not be the cheapest. Dispatch by itself
+checks authority and compatibility. The width guarantee belongs to the
+planner.
+
+### Verification boundary
+
+[SupplierControls.lean](SupplierControls.lean) uses the original Boolean
+evidence problem and kernel reduction. It covers both rows, a blocking
+mark in a different row, duplicate entries, one versus two bits, wrong
+sender, context, epoch, scheme grant, policy withdrawal and revocation.
+[SupplierReplay.lean](SupplierReplay.lean) runs the executable functions
+and checks the selected evidence, the blocking mark, denials and planning.
+
+The caller must bind authentication to the entire submission, bind the
+context to the problem and use the current trusted snapshot and catalog
+for its epoch. The proofs assume those inputs. They do not establish
+identity, snapshot freshness, non-replay within an epoch or the supplier's
+ability to obtain a mark. The budget measures mark storage alone.
+
 ## What the audit shows
 
 The original executable fragment started from [#3 at 80823d7](https://github.com/larsbx/axiom-of-effective-choice/commit/80823d7f7342e4037462d83ac75901630777f763). The Lean 4.36.0 and Mathlib pins are unchanged. The old 56 declarations retain their receipts.
@@ -983,3 +1068,17 @@ axioms, two use only **propext**, three use **propext** and **Quot.sound**,
 and 25 also use **Classical.choice**, including the decoder equivalence,
 the sharp thresholds and the unbounded overhead theorem. No earlier
 receipt or version pin changed.
+
+### Supplier and finite decoder audit
+
+Starting from [#11 at 997ce20](https://github.com/larsbx/axiom-of-effective-choice/commit/997ce20c34a2d06798ed33a7c40c82b51ffa46ea),
+the [decoder](finite-decoder-axiom-audit.txt) adds 26 entries, the
+[supplier module](supplier-axiom-audit.txt) adds 25 and the
+[controls](supplier-controls-axiom-audit.txt) add 21. The total is
+**836 entries across 46 audits**. Of the additions, 27 use no axioms,
+three use only **propext**, 26 use **propext** and **Quot.sound**, and
+16 also use **Classical.choice**. The two-axiom group includes
+**synthesize**, **synthesis_iff**, **dispatch** and **complete**.
+The three-axiom group includes **plan** and **plan_iff**.
+Earlier receipts and version pins are unchanged. The IO driver is
+exercised separately from the axiom count.

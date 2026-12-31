@@ -1,0 +1,26 @@
+'AEC.Decoder.Listing' does not depend on any axioms
+'AEC.Decoder.Listing.any_iff' depends on axioms: [propext, Quot.sound]
+'AEC.Decoder.Listing.all_iff' depends on axioms: [propext, Quot.sound]
+'AEC.Decoder.Listing.pick' depends on axioms: [propext, Quot.sound]
+'AEC.Decoder.Listing.pick_congr' depends on axioms: [propext, Quot.sound]
+'AEC.Decoder.Data' does not depend on any axioms
+'AEC.Decoder.reaches' does not depend on any axioms
+'AEC.Decoder.reaches_iff' depends on axioms: [propext, Quot.sound]
+'AEC.Decoder.rep' depends on axioms: [propext, Quot.sound]
+'AEC.Decoder.rep_reaches' depends on axioms: [propext, Quot.sound]
+'AEC.Decoder.rep_invariant' depends on axioms: [propext, Quot.sound]
+'AEC.Decoder.mover' depends on axioms: [propext, Quot.sound]
+'AEC.Decoder.safe' does not depend on any axioms
+'AEC.Decoder.safe_iff' depends on axioms: [propext, Quot.sound]
+'AEC.Decoder.usable' does not depend on any axioms
+'AEC.Decoder.usable_iff' depends on axioms: [propext, Quot.sound]
+'AEC.Decoder.test' does not depend on any axioms
+'AEC.Decoder.test_iff' depends on axioms: [propext, Quot.sound]
+'AEC.Decoder.seed' depends on axioms: [propext, Quot.sound]
+'AEC.Decoder.decode' depends on axioms: [propext, Quot.sound]
+'AEC.Decoder.natural' depends on axioms: [propext, Quot.sound]
+'AEC.Decoder.Certified' does not depend on any axioms
+'AEC.Decoder.Blocker' depends on axioms: [propext, Quot.sound]
+'AEC.Decoder.blocker_sound' depends on axioms: [propext, Quot.sound]
+'AEC.Decoder.synthesize' depends on axioms: [propext, Quot.sound]
+'AEC.Decoder.synthesis_iff' depends on axioms: [propext, Quot.sound]
