@@ -1107,7 +1107,8 @@ both models. Here is the status for the geometric model.
 | Finite words act faithfully and every loop has a coherent word | **Bouquet.free**, **coverage** | None |
 | The homology map is onto and preserves winding and permutations | **readCycle_onto**, **readCycle_winds**, **readCycle_natural** | None |
 | The geometric lift and section costs are exactly continuum | **lifts_iff**, **sections_iff** | None |
-| The homology map is an equivariant isomorphism over the windings | **singularEquiv_spec** | **HomologySeparation** |
+| The based loop group is isomorphic to the coherent word group | **fundamentalEquiv**, **fundamental_natural** | None |
+| The homology map is an equivariant isomorphism over the windings | **integralEquiv**, **integral_spec** | None |
 
 **What is the space?** [EarringSpace.lean](EarringSpace.lean) takes the
 subspace of $(\mathbb R/\mathbb Z)^{\mathbb N}$ where at most one
@@ -1188,11 +1189,13 @@ retracted loop has exactly the class of the prescribed finite list,
 interpreting each signed letter as a turn or its inverse. This holds
 simultaneously for all $s$. **geometric_winding** proves agreement of the
 winding sequences. This construction takes a representative word as input.
-Descent to word classes would require control of null homotopies.
+The theorem **realized_eq_iff** below shows that two such paths represent
+the same based homotopy class exactly when their words give the same
+element of the word group.
 
 [FiniteProjections.lean](FiniteProjections.lean) and
 [ProjectionBounds.lean](ProjectionBounds.lean) isolate three
-statements about the shrinking wedge. The first two are now proved.
+statements about the shrinking wedge. All three are now proved.
 
 1. **Freeness.** The homomorphism **interpret** from the ordinary free
    group on the circles to the based loop group is injective.
@@ -1259,8 +1262,9 @@ all loops is needed.
 maps **readLoop** and **readCycle**. A geometric loop maps to the identity
 word exactly when all of its finite retractions are null homotopic.
 The induced map on integral singular homology preserves every winding
-coordinate and commutes with circle permutations. Both maps give
-isomorphisms after quotienting by their respective kernels.
+coordinate and commutes with circle permutations. The filling argument
+below proves that both comparison kernels are trivial. This leaves the
+winding kernels intact. Winding numbers alone can lose information.
 
 [GeometricCost.lean](GeometricCost.lean) proves, without an injectivity
 hypothesis, that the exact minimum alphabet size for each of the following
@@ -1284,16 +1288,13 @@ suffices. An external alphabet with an appropriate action can attain
 the bound. Cardinality alone does not guarantee a decoder for a prescribed
 action or an authorized source of the marks.
 
-**What remains for injectivity?** The equivalence **presentation**
+**Which separation result is needed?** The equivalence **presentation**
 reduces the full fundamental group presentation to **Separates**.
-For the specific homology map **readCycle**, **injective_iff** proves a
-more targeted criterion. Each loop whose finite retractions are null
-homotopic must represent zero in the abelianization of the based loop
-group. This is **HomologySeparation**. Full separation implies it.
-**singularEquiv_spec** supplies an equivariant winding-preserving
-isomorphism under this degree-one hypothesis. Neither form of separation
-has been proved here. The cost theorems and both additive splittings are
-independent of those hypotheses.
+For **readCycle**, the weaker criterion **injective_iff** asks that a
+loop invisible in all finite projections vanish in the abelianization
+of the based loop group. This is **HomologySeparation**. The construction
+below proves full separation, so this weaker criterion follows too.
+The cost theorems and both additive splittings hold independently.
 
 The classical background is
 [Eda and Kawamura, Theorems 3.1 and 3.2](https://doi.org/10.1112/S0024610700001071).
@@ -1330,11 +1331,85 @@ two distinct coordinates cannot both be nonzero at the same point.
 The limiting square therefore lies in the shrinking wedge and has the
 required boundary.
 
-The remaining proof obligation in **separation_iff** is to obtain such
-coordinate control for every loop with identity word. Compatible choices
-through each finite level alone do not supply a single family with this
-control. This question concerns injectivity of the full loop comparison.
-It has no role in the already established geometric cost bounds.
+### Constructing the equicontinuous family
+
+The key is to retain the original times of each visit when passing to a
+finite alphabet. Different levels may cancel a letter against different
+partners. On any one circle, only finitely many pairs of intervals can
+occur, and a pair always uses the same map of the square.
+
+**Straightening.** [VisitTurns.lean](VisitTurns.lean) lifts each circle
+coordinate to the real line. On an excursion $e=[a,b]$ the change
+$\delta_e$ is integral, since the endpoints map to zero. An intermediate
+integer would give an interior return to the origin. Thus the change is
+$0$, $1$ or $-1$. For each marked visit in $F_i$ take its lifted
+displacement, clipped to $[a,b]$ and measured from $a$. Subtracting the
+sum of these displacements modulo one leaves a path missing the halfway
+point. Indeed, on a marked interval the residual vanishes, and those
+intervals cover every halfway hit.
+
+[Ramps.lean](Ramps.lean) defines $r_e(t)$ to be zero up to $a$, linear
+from zero to one on $[a,b]$, and one afterwards.
+[Straightening.lean](Straightening.lean) uses the centered angle of the
+residual to deform the original coordinate to
+$\sum_{e\in F_i}\delta_e r_e(t)\pmod 1$. The correction is a continuous
+real function and vanishes wherever the original coordinate is zero.
+Consequently the simultaneous homotopy stays in the wedge and fixes the
+basepoint. **same_class** proves equality of the based classes.
+
+**Cancellation.** [VisitOrder.lean](VisitOrder.lean) and
+[OrderedReading.lean](OrderedReading.lean) list the nonzero turns of a
+finite projection in temporal order. **read_null** proves that the
+signed list reduces freely to the empty word. [Cancellation.lean](Cancellation.lean)
+locates an inverse partner for the first turn such that the intervening
+list and the suffix both reduce to the empty word. Recursing gives pairs
+that are nested or disjoint.
+
+**A filling for one pair.** Take opposite visits $e=[a,b]$ and $f=[c,d]$
+with $b\le c$. Write $R_{a,d}(t)=(t-a)(d-t)$ and $g=(b-a)(d-c)>0$.
+At height $u$ and time $t$, use the following real value multiplied
+by $\delta_e$ and reduced modulo one on the common circle.
+$$
+B(u,t)=\min\left(r_e(t)-r_f(t),\,
+\max\left(0,\frac{R_{a,d}(t)-u}{g}\right)\right).
+$$
+[ParabolicBand.lean](ParabolicBand.lean) and [BandSupport.lean](BandSupport.lean)
+prove that the bottom gives the two prescribed turns. Outside the outer
+arc the value is zero. Below the inner arc $R_{b,c}$ it is one, hence
+also zero on the circle. The estimate
+$g+R_{b,c}(t)\le R_{a,d}(t)$ on $[b,c]$ gives room for the nested pairs.
+[DiagramTiles.lean](DiagramTiles.lean) and [Noncrossing.lean](Noncrossing.lean)
+prove that distinct bands never contribute nonzero values at the same
+point. The other three edges are fixed at the origin.
+
+**Equicontinuity.** [TileProjection.lean](TileProjection.lean) proves
+that the sum on circle $i$ depends only on a subset of $F_i\times F_i$.
+In [ControlledDiagrams.lean](ControlledDiagrams.lean), **control**
+factors the sequence of maps through the finite powerset of this
+product. Counting its elements gives the elementary upper bound
+$2^{|F_i|^2}$ on the number of possible coordinate maps. Lean uses
+finiteness directly.
+A finite family of continuous maps is equicontinuous, and reindexing
+preserves this property. No bound uniform in $i$ is needed.
+
+**straight_controlled** constructs these fillings for the straightened
+loop. Applying **assemble** and then **same_class** gives a contraction
+of the original loop. Only at this point does **controlled_original**
+project a global contraction to recover control for the original
+parametrization. The argument makes no claim about arbitrary choices
+of finite fillings.
+
+[FullComparison.lean](FullComparison.lean) applies separation to the
+quotient of two loop classes with equal readings. **readLoop_injective**
+and **readCycle_injective** have no outstanding separation hypothesis.
+**finite_determines** tests equality of two based loop classes by all
+finite retractions. **fundamentalEquiv** respects permutations and sends
+each realized word to its class. **integral_loop** identifies the
+induced map via the degree-one Hurewicz isomorphism. **integral_spec**
+records winding and permutation compatibility for **integralEquiv**.
+In particular, **winding_kernel_equiv** identifies the two winding
+kernels as additive groups. These results concern the product subspace
+and explicit singular chain model specified above.
 
 ## What the audit shows
 
@@ -1542,4 +1617,25 @@ the chart change uses **propext** and **Quot.sound**, and the remaining
 The [finite fillings](finite-fillings-axiom-audit.txt) and
 [limit argument](uniform-fillings-axiom-audit.txt) add 11 entries each.
 All 22 use **propext**, **Classical.choice** and **Quot.sound**.
-The total is **1,383 entries across 83 audits**.
+This brought the total to **1,383 entries across 83 audits**.
+
+### Full comparison audit
+
+The construction after [#14](https://github.com/larsbx/axiom-of-effective-choice/pull/14)
+adds **117 entries in 13 receipts**, bringing the total to **1,500 entries
+across 96 audits**.
+
+| Receipts | Entries |
+|---|---:|
+| [Signed turns](visit-turns-axiom-audit.txt), [order](visit-order-axiom-audit.txt) and [reading](ordered-reading-axiom-audit.txt) | 21 |
+| [Ramps](ramps-axiom-audit.txt) and [straightening](straightening-axiom-audit.txt) | 30 |
+| [Cancellation](cancellation-axiom-audit.txt), [parabolic bands](parabolic-band-axiom-audit.txt) and [support](band-support-axiom-audit.txt) | 24 |
+| [Tiles](diagram-tiles-axiom-audit.txt), [noncrossing pairs](noncrossing-axiom-audit.txt) and [coordinate restrictions](tile-projection-axiom-audit.txt) | 20 |
+| [Equicontinuity and separation](controlled-diagrams-axiom-audit.txt) and [full comparison](full-comparison-axiom-audit.txt) | 22 |
+
+The list reduction lemma **survivor** uses **propext** and **Quot.sound**.
+The other 116 entries, including both injectivity theorems, also use
+**Classical.choice**. Neither separation nor a selection principle
+specific to AEC is postulated. The construction uses classical choices
+and an ultrafilter, so this proof gives no executable procedure for
+producing a contraction.

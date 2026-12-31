@@ -1,0 +1,7 @@
+'AEC.Earring.Diagram.precedes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Earring.Diagram.apart' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Earring.Diagram.same' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Earring.Diagram.here' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Earring.Diagram.here_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Earring.Diagram.read_here' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Earring.Diagram.ordered_join' depends on axioms: [propext, Classical.choice, Quot.sound]
