@@ -1,0 +1,7 @@
+'AEC.Earring.Diagram.disk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Earring.Diagram.fills' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Earring.Diagram.control' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Earring.Diagram.straight_controlled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Earring.Diagram.null_of_invisible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Earring.Diagram.controlled_original' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Earring.Diagram.separates' depends on axioms: [propext, Classical.choice, Quot.sound]

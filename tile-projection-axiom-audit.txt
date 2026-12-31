@@ -1,0 +1,7 @@
+'AEC.Earring.Diagram.visit_in_pool' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Earring.Diagram.score_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Earring.Diagram.drawn_space' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Earring.Diagram.drawn_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Earring.Diagram.onAxis' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Earring.Diagram.restrict_draw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Earring.Diagram.possible' depends on axioms: [propext, Classical.choice, Quot.sound]

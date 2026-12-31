@@ -1,0 +1,3 @@
+'AEC.Earring.Diagram.Ordered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Earring.Diagram.read_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Earring.Diagram.read_null' depends on axioms: [propext, Classical.choice, Quot.sound]
