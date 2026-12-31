@@ -1,0 +1,11 @@
+case,input_bits,verdict,bit_ns,radix_ns
+norm-32,121,absent,114121,24514704
+norm-64,185,absent,189405,85362820
+norm-96,249,absent,260791,175953416
+norm-512,1081,absent,1050487,unmeasured
+unit-127,302,found,143786,832710
+signed-9,2766,found,5200065,unmeasured
+perfect-9,2352,found,872359,unmeasured
+neighbor-9,2352,absent,2684149,unmeasured
+shifted-77,847,found,194201,unmeasured
+cubic-128,315,absent,266109,unmeasured

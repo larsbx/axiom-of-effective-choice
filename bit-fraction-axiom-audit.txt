@@ -1,0 +1,13 @@
+'AEC.RootCert.Bit.integral_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Bit.fraction' depends on axioms: [propext, Quot.sound]
+'AEC.RootCert.Bit.fraction_val' depends on axioms: [propext, Quot.sound]
+'AEC.RootCert.Bit.fraction_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Bit.fraction_none' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Bit.power_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Bit.productBudget' depends on axioms: [propext]
+'AEC.RootCert.Bit.mul_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Bit.scaledWidth' does not depend on any axioms
+'AEC.RootCert.Bit.fractionBudget' depends on axioms: [propext]
+'AEC.RootCert.Bit.scaled_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Bit.fraction_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Bit.fraction_width' depends on axioms: [propext, Classical.choice, Quot.sound]
