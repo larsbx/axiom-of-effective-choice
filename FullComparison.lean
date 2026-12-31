@@ -455,8 +455,11 @@ theorem deform_fixed (p : Loop) (u t : I) (h : p t = origin) : deform p u t = or
 def straight (p : Loop) : Loop where
   toFun t := deform p 1 t
   continuous_toFun := by
-    have k : Continuous (fun t : I => ((1 : I),t)) := continuous_const.prodMk continuous_id
-    exact (deform_cont p).comp k
+    apply Continuous.subtype_mk
+    apply continuous_pi
+    intro i
+    exact ((coord i).continuous.comp p.continuous).sub
+      ((AddCircle.continuous_mk' 1).comp (continuous_const.mul (correction_cont p i)))
   source' := deform_fixed p 1 0 p.source
   target' := deform_fixed p 1 1 p.target
 
@@ -481,7 +484,8 @@ theorem straight_coord (p : Loop) (t : I) (i : ℕ) :
     (straight p t).val i = ∑ e ∈ visits p i, pulse e t := by
   change (p t).val i - (↑((1 : I).val * correction p i t) : Circle) = _
   rw [show (1 : I).val = 1 from rfl,one_mul,correction,AddCircle.coe_add,AddCircle.coe_sub,
-    angle,AddCircle.coe_equivIco,linear,circle_sum _ (fun e => delta e * ramp e t)]
+    angle,AddCircle.coe_equivIco,linear,
+    circle_sum (visits p i) (fun e => delta e * ramp e t)]
   unfold pulse
   abel
 
