@@ -1103,8 +1103,9 @@ to the second for words. Here is the status for the geometric model.
 | Each winding sequence lifts and one can choose lifts additively | **winds_onto**, **geometric_section** | None |
 | Both groups modulo their winding kernels agree | **visible**, **visible_spec** | None |
 | Existence of an additive isomorphism over the windings is equivalent to isomorphism of the kernels | **comparison_iff** | None |
-| Relabeling commutes with the full comparison | **Reading.compare**, **Reading.equivariant** | **Reading** |
-| The comparison preserves winding and the geometric lift and section costs are exactly continuum | **Reading.preserves**, **Reading.fiber_cost**, **Reading.section_cost** | **Reading** and **Calibrated** |
+| Every coherent word has a continuous realization with the prescribed finite projections and winding | **Traversal.realizes**, **geometric_winding** | None |
+| The geometric section cost is exactly continuum | **threshold_sections** | Freeness and boundedness below |
+| The full comparison respects circle permutations and winding | **singular_comparison** | Freeness, boundedness and separation below |
 
 **What is the space?** [EarringSpace.lean](EarringSpace.lean) takes the
 subspace of $(\mathbb R/\mathbb Z)^{\mathbb N}$ where at most one
@@ -1174,14 +1175,51 @@ does not identify the kernels or give an equivariant choice of sections.
 **section_upper** gives a continuum upper bound by allowing external
 permutations of a chosen section.
 
-[EarringComparison.lean](EarringComparison.lean) specifies the remaining
-word presentation problem in **Reading**. Construct homomorphisms to free
-groups after finite retraction, prove naturality under relabeling, exhibit
-coherent word representatives before reduction, detect triviality, and
-realize every word. **Calibrated** asks that singleton exponents agree
-with geometric winding. These inputs imply the full comparison and
-the exact geometric thresholds. Constructing them remains open in this
-development. The classical background is
+**Which way can one pass between loops and words?**
+[WordTraversal.lean](WordTraversal.lean) proves the realization direction.
+Given a coherent word, split at the first occurrence of its least active
+circle and recursively traverse the pieces on either side. On the first
+$n$ circles each active split consumes a letter, so the restricted path
+stabilizes by the length of the word on those circles. The coordinate
+limits define a continuous loop. For every finite alphabet $s$ the
+retracted loop has exactly the class of the prescribed finite list,
+interpreting each signed letter as a turn or its inverse. This holds
+simultaneously for all $s$. **geometric_winding** proves agreement of the
+winding sequences. This construction takes a representative word as input.
+Descent to word classes would require control of null homotopies.
+
+[FiniteProjections.lean](FiniteProjections.lean) and
+[ProjectionBounds.lean](ProjectionBounds.lean) isolate three remaining
+statements about the shrinking wedge.
+
+1. **Freeness.** The homomorphism **interpret** from the ordinary free
+   group on the circles to the based loop group is injective.
+2. **Boundedness.** For each based loop choose one finite list $L_n$
+   representing its retraction to the first $n$ circles for every $n$.
+   For each fixed finite alphabet $s$, the lengths after deleting letters
+   outside $s$ must stay bounded as $n$ grows to contain $s$. The bound
+   applies before cancellation and may depend on the loop and $s$.
+3. **Separation.** A loop whose every finite retraction is null homotopic
+   is itself null homotopic.
+
+**covers_iff_bounded** proves the equivalence of the second condition
+with admitting a coherent word for every loop. For the reverse implication,
+only finitely many restricted lists meet each length bound. One free
+ultrafilter selects a frequent list on each finite alphabet. Intersecting
+two such large sets proves coherence before reduction.
+
+**presentation_iff** proves these three statements together are necessary
+and sufficient for a fundamental group isomorphism compatible with
+finite retractions and the standard turns on finite words.
+**singular_comparison** derives the equivariant additive isomorphism over
+the windings from them. The proof supplies the **Reading** data of
+[EarringComparison.lean](EarringComparison.lean) and proves the singleton
+normalization **Calibrated**. Freeness and boundedness alone give an
+equivariant surjection on homology and the exact threshold for sections.
+The obstruction passes to any proposed selector through that surjection.
+These three geometric obligations remain unproved here. None is assumed
+for either splitting theorem or the realization of words by loops.
+The classical background is
 [Eda and Kawamura, Theorems 3.1 and 3.2](https://doi.org/10.1112/S0024610700001071).
 Neither theorem is imported as an axiom.
 
@@ -1355,9 +1393,9 @@ an executable test on arbitrary infinite inputs.
 ### Singular homology and splitting audit
 
 Starting from [#13 at dbed7df](https://github.com/larsbx/axiom-of-effective-choice/commit/dbed7df4914e20265b964179eed5b6e6cd7da2df),
-13 additional receipts cover **192 declarations**, bringing the total to
-**1,197 entries across 69 audits**. Two use no axioms, two use only
-**propext**, two use **propext** and **Quot.sound**, and 186 also use
+16 additional receipts cover **247 declarations**, bringing the total to
+**1,252 entries across 72 audits**. Two use no axioms, two use only
+**propext**, two use **propext** and **Quot.sound**, and 241 also use
 **Classical.choice**. Both section existence proofs use all three.
 The choices are classical and supply no executable selector.
 The reading and calibration assumptions occur as theorem arguments.
@@ -1370,3 +1408,4 @@ The reading and calibration assumptions occur as theorem arguments.
 | [Space](earring-space-axiom-audit.txt) and [reading](earring-comparison-axiom-audit.txt) | 37 |
 | [Winding](geometric-winding-axiom-audit.txt), [nested loops](nested-loops-axiom-audit.txt) and [section](geometric-section-axiom-audit.txt) | 49 |
 | [Comparison](winding-comparison-axiom-audit.txt) | 18 |
+| [Word realization](word-traversal-axiom-audit.txt), [finite projections](finite-projections-axiom-audit.txt) and [bounds](projection-bounds-axiom-audit.txt) | 55 |

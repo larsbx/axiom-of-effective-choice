@@ -44,6 +44,9 @@ audit GeometricWinding geometric-winding-axiom-audit.txt
 audit NestedLoops nested-loops-axiom-audit.txt
 audit GeometricSection geometric-section-axiom-audit.txt
 audit WindingComparison winding-comparison-axiom-audit.txt
+audit WordTraversal word-traversal-axiom-audit.txt
+audit FiniteProjections finite-projections-axiom-audit.txt
+audit ProjectionBounds projection-bounds-axiom-audit.txt
 audit ComplexAEC complex-axiom-audit.txt
 audit ExactKernel kernel-axiom-audit.txt
 audit ExactAEC exact-axiom-audit.txt
