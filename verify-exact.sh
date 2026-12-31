@@ -27,7 +27,12 @@ audit PrimitiveShift shift-axiom-audit.txt
 audit GeneralCover general-cover-axiom-audit.txt
 audit Generate generate-axiom-audit.txt
 audit GeneralControls general-controls-axiom-audit.txt
+audit FastArithmetic fast-arithmetic-axiom-audit.txt
+audit FastProposal fast-proposal-axiom-audit.txt
+audit FastGenerate fast-generate-axiom-audit.txt
+audit FastControls fast-controls-axiom-audit.txt
 lean -j 2 --run GeneralReplay.lean
+lean -j 2 --run FastBench.lean
 run_case() {
   local status="$1" expected="$2" result code=0
   shift 2

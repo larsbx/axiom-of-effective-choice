@@ -1,5 +1,5 @@
 name = "aec"
-defaultTargets = ["AEC", "ComplexAEC", "ExactKernel", "ExactAEC", "ExactComplex", "RootCertificates", "CoverageKernel", "Coverage", "CoverageFixtures", "CoverageControls", "Kronecker", "PrimitiveShift", "GeneralCover", "Generate", "GeneralControls"]
+defaultTargets = ["AEC", "ComplexAEC", "ExactKernel", "ExactAEC", "ExactComplex", "RootCertificates", "CoverageKernel", "Coverage", "CoverageFixtures", "CoverageControls", "Kronecker", "PrimitiveShift", "GeneralCover", "Generate", "GeneralControls", "FastArithmetic", "FastProposal", "FastGenerate", "FastControls"]
 
 [[require]]
 name = "mathlib"
@@ -50,3 +50,15 @@ name = "Generate"
 
 [[lean_lib]]
 name = "GeneralControls"
+
+[[lean_lib]]
+name = "FastArithmetic"
+
+[[lean_lib]]
+name = "FastProposal"
+
+[[lean_lib]]
+name = "FastGenerate"
+
+[[lean_lib]]
+name = "FastControls"
