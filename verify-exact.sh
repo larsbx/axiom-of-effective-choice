@@ -21,6 +21,16 @@ audit FiniteDecoder finite-decoder-axiom-audit.txt
 audit Supplier supplier-axiom-audit.txt
 audit SupplierControls supplier-controls-axiom-audit.txt
 lean -j 2 --run SupplierReplay.lean
+audit CardinalInformation cardinal-information-axiom-audit.txt
+audit Impossibility impossibility-axiom-audit.txt
+audit ExtensionSplitting extension-splitting-axiom-audit.txt
+audit FreeUltrafilter free-ultrafilter-axiom-audit.txt
+audit WildOrbit wild-orbit-axiom-audit.txt
+audit EarringWords earring-words-axiom-audit.txt
+audit Winding winding-axiom-audit.txt
+audit WildHomology wild-homology-axiom-audit.txt
+audit WildExtension wild-extension-axiom-audit.txt
+audit GradeExamples grade-examples-axiom-audit.txt
 audit ComplexAEC complex-axiom-audit.txt
 audit ExactKernel kernel-axiom-audit.txt
 audit ExactAEC exact-axiom-audit.txt

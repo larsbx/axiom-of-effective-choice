@@ -1,0 +1,13 @@
+'AEC.Wild.Alphabet' depends on axioms: [propext, Quot.sound]
+'AEC.Wild.Letters' does not depend on any axioms
+'AEC.Wild.Family' depends on axioms: [propext, Quot.sound]
+'AEC.Wild.keep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Wild.Word' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Wild.Word.eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Wild.loops' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Wild.relabel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Wild.relabel_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Wild.relabel_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Wild.Homology' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Wild.renameAction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Wild.ordered' depends on axioms: [propext, Classical.choice, Quot.sound]
