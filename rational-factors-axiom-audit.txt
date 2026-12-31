@@ -1,0 +1,21 @@
+'AEC.RootCert.Adaptive.integers' does not depend on any axioms
+'AEC.RootCert.Adaptive.integers_mem' depends on axioms: [propext, Quot.sound]
+'AEC.RootCert.Adaptive.points' does not depend on any axioms
+'AEC.RootCert.Adaptive.points_enough' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Adaptive.nodes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Adaptive.nodes_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Adaptive.denom' does not depend on any axioms
+'AEC.RootCert.Adaptive.clear' does not depend on any axioms
+'AEC.RootCert.Adaptive.clearing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Adaptive.clearnz' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Adaptive.grid_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Adaptive.integral_divisor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Adaptive.trim_end' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Adaptive.scaled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Adaptive.block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Adaptive.factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Adaptive.nums' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Adaptive.certify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Adaptive.block_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Adaptive.factors_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Adaptive.factors_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
