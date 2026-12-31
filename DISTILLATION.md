@@ -204,7 +204,64 @@ In both cases the chosen polynomial vanishes at $w$. The minimal polynomial over
 | **select_sound**, **select_absent_iff** | Interpret the marked input at $z$ with the stated minimal polynomial and algebraicity | A hit is a fixed root. Absence is equivalent to nonexistence of a fixed root. |
 | **select_natural** | Same rational codes and ordered hints | Interpreting the selected expression commutes with every field automorphism of $\mathbb C$. |
 
-The fallback closes the existence and termination gap for these Lean interfaces. Its enumeration index can be enormous, and the interpolation tree can grow exponentially. For substantial inputs, supply a witness first. Hints can change which root wins. The proofs provide no time or memory bound suitable for deployment. The optional Python producer still searches only the earlier fragment. Its parser, factorization routine and stopping behavior remain outside the proof.
+The fallback closes the existence and termination gap for these Lean interfaces. Its enumeration index can be enormous, and the interpolation tree can grow exponentially. The [accelerated search](#how-can-we-find-certificates-efficiently) computes its own proposals before resorting to enumeration. Hints can change which root wins. The proofs provide no time or memory bound suitable for deployment. The optional Python producer still searches only the earlier fragment. Its parser, factorization routine and stopping behavior remain outside the proof.
+
+## How can we find certificates efficiently?
+
+For $Y^2-3$ over $\mathbb Q(\sqrt2)$ the previous replay supplied the entire shifted quartic, its proof of irreducibility, the multiplier and the correction. The new generator takes only the two lists $[-2,0]$ and $[[-3],[],[1]]$ and a search budget. With shift zero it finds $T^2-3$, whose degree is too small to exclude a field root. With shift one it recovers $T^4-10T^2+1$, chooses the sample points $0,2,-2,4$ and computes both quotients. **generated_shift** checks the successful path by kernel reduction with sampling radius four.
+
+### What does the generator compute?
+
+[FastProposal.lean](FastProposal.lean) first tries cheap local roots. For a monic linear target it reads off the negative constant. For other targets it tries zero, both signs of one and the generator, plus the quadratic square-root probe when available. It substitutes each expression into the target and divides by $m$ to compute its certificate. **byMonic_spec** proves the division identity and remainder bound. **local_complete** says that for any fixed expression this computed quotient passes exactly when some quotient passes. **linear_fast** proves success for every target encoded as $[a,[1]]$ with quick probes enabled.
+
+For a full cover the algorithm works over $K=\mathbb Q[X]/(m)$. Its [exact arithmetic](FastArithmetic.lean) uses the extended Euclidean algorithm for inverses. After normalization it tries a gcd with the derivative to separate repeated factors. On a remaining factor $f$, put $T=Y+cX$ in $K[Y]/(f)$. This algebra has rational dimension $D=d\deg f$. Flatten each power of $T$ into rational coordinates and use elimination to look for a dependence among $1,T,\ldots,T^D$. Keeping the same row operations on the formal powers produces a candidate relation $B(T)$.
+
+After clearing denominators, the generator ranks nonroot integer points by their signed divisor counts. It tries to find a smaller rational factor $A$ using interpolation at $\lfloor\deg B/2\rfloor+1$ points and checks division. A proper gcd with $A(Y+cX)$ splits $f$ into smaller problems. A relation of degree greater than $d$ with no split supplies a proposed exclusion. The routine reconstructs $H$ by division in $K[Y]$ and recovers $R$ coefficient by coefficient. Only the original **verifyGeneral** check can accept that cover, including the full Kronecker test on each exclusion.
+
+### What if the budget runs out?
+
+The defaults allow dimension 12, shifts $0,1,-1,2,-2$, samples in $[-8,8]$ of absolute value at most 2,048 after evaluation, and a product of signed divisor counts at most 4,096 per grid. These are limits on particular operations. The pairwise verification cost, coefficient growth and total running time have no such bound.
+
+| Lean interface | Meaning |
+|---|---|
+| **Fast.evidence?**, **Fast.cover?** | Return only checked evidence. A miss carries no absence claim. |
+| **Fast.generate**, **Fast.generateCover** | Return the checked result immediately or run the corresponding unhinted #5 search. The former requires **Valid**, the latter **NonzeroInput**. |
+| **Fast.select** | Interpret the result as a local certificate or a proved absence under the same generator hypotheses as #5. |
+
+[FastGenerate.lean](FastGenerate.lean) proves **generated_ok**, **generated_covers**, **select_sound** and **select_absent_iff**. The accelerated program and any #5 hint order agree on absence by **absence_agrees**. They can choose different roots. **select_natural** proves automorphism invariance for a fixed budget and rational input by transporting the returned expression. The search uses no ordering of complex roots.
+
+The bounded proposal routines are total Lean programs. The acceptance proofs rely on verified certificates. There is no claim that the elimination, gcd or splitting heuristics always find a cover. Completeness comes from the fallback, which can still be impractically expensive.
+
+### How did it compare with exhaustive generation?
+
+[FastBench.lean](FastBench.lean) runs the same input through the accelerator and the unhinted #5 generator. The **both-roots** case asks both generators for a full cover. The other cases ask for evidence sufficient to decide existence. No case supplies any part of a certificate. All 13 returned checked evidence from the bounded accelerator. Four exhaustive searches finished. Nine ran through the first 8,192 trials without a hit.
+
+The [recorded run](fast-benchmark.csv) used Lean 4.36.0 under **lean --run** on a shared Linux x86-64 host reporting AMD EPYC 9V74. Times are medians of five alternating-order measurements in milliseconds, rounded here. The driver checks the fast proposal and probes the fallback prefix before timing. It times generation, including the acceptance tests, then checks the returned evidence and expected verdict outside the timer. It excludes startup and compilation. Short timings can vary substantially between runs.
+
+| Target | Fast result | Fast ms | #5 trials | #5 ms | #5 status |
+|---|---|---:|---:|---:|---|
+| $0$ | Found | 0.006 | 1 | 0.012 | Finished |
+| $Y+1$ | Found | 0.047 | 365 | 10.583 | Finished |
+| $Y^2-1$ | Found | 0.080 | 365 | 7.596 | Finished |
+| $Y-1$ | Found | 0.049 | 6,613 | 127.615 | Finished |
+| $Y-X$ | Found | 0.065 | 8,192 | 141.070 | Capped |
+| $Y^2-X$ at $3+2\sqrt2$ | Found | 0.246 | 8,192 | 150.299 | Capped |
+| $Y^2-X$ at $\sqrt2$ | Absent | 8.555 | 8,192 | 157.001 | Capped |
+| $Y^2-3$ | Absent | 10.683 | 8,192 | 175.357 | Capped |
+| $Y^2-X$ at $\sqrt[3]2$ | Absent | 140.713 | 8,192 | 145.387 | Capped |
+| $XY+X-1$ | Found | 0.575 | 8,192 | 127.764 | Capped |
+| $(Y^2-3)^2$ | Absent | 40.306 | 8,192 | 200.248 | Capped |
+| $(Y-X-2)(Y^2-3)$ | Found | 23.261 | 8,192 | 184.660 | Capped |
+| $Y^2-2$ (both roots) | Both found | 2.661 | 8,192 | 189.109 | Capped |
+
+The default generator is $X=\sqrt2$ except where indicated. For finished cases the timer runs the original **generate**. For capped cases the last timing covers only the measured prefix. **bounded_spec** and **bounded_cover_spec** prove the prefix returns exactly the first unhinted certificate if its index is below the cap. Otherwise the first acceptable index is at least the cap. No completion time, absence conclusion or speedup ratio follows from a capped timing. The cubic example illustrates the cost of certifying a degree-six exclusion even on small inputs.
+
+~~~bash
+lake build FastControls
+lake env lean -j2 --run FastBench.lean --bench
+~~~
+
+CI uses the same driver without **--bench**, with 32 prefix trials and a single timing per case. It also checks the 364 versus 365 trial boundary, forces a real fallback, rejects missing multipliers, checks repeated factors and exercises budget misses. Timings are observational and have no pass threshold.
 
 ## What the audit shows
 
@@ -242,3 +299,9 @@ The base for this extension is [#4 at 15628bc](https://github.com/larsbx/axiom-o
 Of the 90 additions, seven use no axioms, one uses only **propext**, three use **propext** and **Quot.sound**, and 79 use all three standard dependencies. This includes **Classical.choice** in the proof dependencies of the searches. No extra axiom, admitted proof or native decision oracle appears.
 
 **shifted_quartic** checks the exact certificate by kernel reduction at the four points $0,2,-2,4$. **sqrt_three_exclusion** derives the invariant-root obstruction for every complex $z$ with $z^2=2$. Separately the executable replay tries the hints, rejects three altered quartic proofs, finds the marked root of $Y-X$, and searches without hints on the zero equation. It supplies the quartic witness explicitly. The general unhinted termination result comes from the proof.
+
+### Accelerated search audit
+
+Starting from [#5 at 80375ea](https://github.com/larsbx/axiom-of-effective-choice/commit/80375eaca481171f8005895b4d60ae6db3dbc2c8), four audits add 72 entries for a total of **381**. The [arithmetic](fast-arithmetic-axiom-audit.txt) and [proposal](fast-proposal-axiom-audit.txt) receipts each add 17. The [generation proofs](fast-generate-axiom-audit.txt) add 25 and the [controls](fast-controls-axiom-audit.txt) add 13.
+
+Five additions use no axioms, one uses only **propext**, two use **propext** and **Quot.sound**, and 64 use those two plus **Classical.choice**. The original 309 receipts and toolchain pins are unchanged. [FastControls.lean](FastControls.lean) checks concrete examples by kernel reduction and proves the fallback equation for a cutoff. The IO benchmark and its clock are outside the axiom count.

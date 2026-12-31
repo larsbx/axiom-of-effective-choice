@@ -35,5 +35,5 @@ jobs:
           sha256sum *.lean
           mapfile -t imports < <(sed -n 's/^import \(Mathlib[^ ]*\)$/\1/p' *.lean | sort -u)
           lake exe cache get "${imports[@]}"
-      - name: Replay axiom audits and exercise both selectors
+      - name: Replay axiom audits and exercise certified generators
         run: lake env bash verify-exact.sh

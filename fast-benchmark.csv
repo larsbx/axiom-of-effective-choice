@@ -1,0 +1,14 @@
+case,verdict,fast_ns,baseline,trials,baseline_ns
+zero,found,6199,completed,1,12308
+Y+1,found,47170,completed,365,10583105
+Y^2-1,found,79939,completed,365,7596221
+Y-1,found,49073,completed,6613,127615224
+Y-X,found,65076,capped,8192,141069856
+unit-root,found,246236,capped,8192,150298769
+fourth-root,absent,8554548,capped,8192,157001365
+shift,absent,10682559,capped,8192,175357150
+sixth-root,absent,140712657,capped,8192,145386911
+nonmonic,found,575016,capped,8192,127764201
+repeated,absent,40305853,capped,8192,200248202
+mixed,found,23260936,capped,8192,184659802
+both-roots,found,2660898,capped,8192,189109054

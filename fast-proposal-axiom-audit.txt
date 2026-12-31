@@ -1,0 +1,17 @@
+'AEC.RootCert.Fast.Budget' does not depend on any axioms
+'AEC.RootCert.Fast.byMonic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Fast.localProof' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Fast.probes.special' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Fast.probes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Fast.insertPoint' does not depend on any axioms
+'AEC.RootCert.Fast.samples' depends on axioms: [propext, Quot.sound]
+'AEC.RootCert.Fast.smallFactor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Fast.Step' does not depend on any axioms
+'AEC.RootCert.Fast.properSplit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Fast.tryShift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Fast.derivative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Fast.Pieces' does not depend on any axioms
+'AEC.RootCert.Fast.factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Fast.propose' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Fast.cover?' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Fast.evidence?' depends on axioms: [propext, Classical.choice, Quot.sound]

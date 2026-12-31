@@ -103,6 +103,24 @@ lake env lean --run GeneralReplay.lean
 search, including altered identities and an unhinted zero equation.
 See the [proof and assumptions](DISTILLATION.md#how-can-we-certify-every-algebraic-input).
 
+### Accelerated certificate generation
+
+[FastGenerate.lean](FastGenerate.lean) adds `AEC.RootCert.Fast.generate`,
+`Fast.generateCover` and `Fast.select`. Pass `{}` for the default search
+budget. These routines try exact arithmetic first and invoke the exhaustive
+search on a miss. The original validity and nonzero-target premises still apply.
+For bounded work alone, use `Fast.evidence?` or `Fast.cover?`.
+Here `none` means unknown. For `Fast.select`, `none` proves absence.
+
+```bash
+lake build FastControls
+lake env lean -j2 --run FastBench.lean --bench
+```
+
+See the [algorithm, proof boundaries and benchmark](DISTILLATION.md#how-can-we-find-certificates-efficiently)
+and the [recorded medians](fast-benchmark.csv). A capped baseline reports only
+the elapsed time for the first 8,192 trials.
+
 ### Reproduce the audits
 
 Run from the repository root in Bash with the pinned toolchain.
@@ -117,7 +135,7 @@ The original exact-root extension covers 83 project declarations and five standa
 library probes. Separate fixtures cover the polynomial coverage extension. The older 41 core and 15 complex receipts are unchanged.
 See the [audit table](DISTILLATION.md#what-the-audit-shows) for the dependency breakdown.
 
-The first ten modules cover 219 declarations. The five new audits cover 90 more. The 75 coverage entries
+The 19 receipts cover 381 declarations, including 72 for the accelerator. The 75 coverage entries
 include 14 generated verdicts, 12 successful coverage checks and 14 controls.
 Use `python check_coverage.py` for an additional exact-arithmetic cross-check
 on 50 targets. This optional check has no role in the Lean proof.
