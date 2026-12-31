@@ -56,6 +56,8 @@ audit QuietLoops quiet-loops-axiom-audit.txt
 audit ExcursionBounds excursion-bounds-axiom-audit.txt
 audit GeometricComparison geometric-comparison-axiom-audit.txt
 audit GeometricCost geometric-cost-axiom-audit.txt
+audit FiniteFillings finite-fillings-axiom-audit.txt
+audit UniformFillings uniform-fillings-axiom-audit.txt
 audit ComplexAEC complex-axiom-audit.txt
 audit ExactKernel kernel-axiom-audit.txt
 audit ExactAEC exact-axiom-audit.txt

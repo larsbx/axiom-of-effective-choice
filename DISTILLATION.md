@@ -1299,6 +1299,43 @@ The classical background is
 [Eda and Kawamura, Theorems 3.1 and 3.2](https://doi.org/10.1112/S0024610700001071).
 Neither theorem is imported as an axiom.
 
+### Passing from finite contractions to a contraction of the loop
+
+For a loop $p$ projecting to the identity word, let $D_n$ be a based
+null homotopy of its retraction to the first $n$ circles. Each $D_n$
+is a continuous map on the unit square, supported on those circles.
+Its top and side edges are fixed at the origin and its bottom edge is
+the retracted loop, taking the homotopy parameter as the vertical axis.
+
+[FiniteFillings.lean](FiniteFillings.lean) proves **finite_compatibility**.
+For each $N$, choose a filling at level $N$ and project it downwards.
+This gives fillings through level $N$ that agree under every smaller
+retraction. The choice may change when $N$ increases.
+
+[UniformFillings.lean](UniformFillings.lean) proves two exact tests for
+a based loop to be null homotopic.
+
+* **compatible_iff** asks for one family of fillings agreeing under
+  retraction for all levels simultaneously.
+* **controlled_iff** allows incompatible fillings. For each fixed circle
+  $i$, the maps from the square to circle $i$ obtained from all the
+  fillings must form an equicontinuous family. The control may depend on
+  $i$ and on the loop.
+
+A compatible family has at most two coordinate maps on any fixed circle,
+the zero map and the stabilized map. Conversely, **assemble** takes
+pointwise limits of a controlled family along a single free ultrafilter.
+Compactness supplies limits, equicontinuity makes them continuous, and
+two distinct coordinates cannot both be nonzero at the same point.
+The limiting square therefore lies in the shrinking wedge and has the
+required boundary.
+
+The remaining proof obligation in **separation_iff** is to obtain such
+coordinate control for every loop with identity word. Compatible choices
+through each finite level alone do not supply a single family with this
+control. This question concerns injectivity of the full loop comparison.
+It has no role in the already established geometric cost bounds.
+
 ## What the audit shows
 
 The original executable fragment started from [#3 at 80823d7](https://github.com/larsbx/axiom-of-effective-choice/commit/80823d7f7342e4037462d83ac75901630777f763). The Lean 4.36.0 and Mathlib pins are unchanged. The old 56 declarations retain their receipts.
@@ -1499,3 +1536,10 @@ the chart change uses **propext** and **Quot.sound**, and the remaining
 | [Cover](bouquet-cover-axiom-audit.txt), [turn lift](turn-lift-axiom-audit.txt) and [freeness](finite-freeness-axiom-audit.txt) | 44 |
 | [Excursions](excursions-axiom-audit.txt), [words](excursion-words-axiom-audit.txt), [contraction](quiet-loops-axiom-audit.txt) and [bounds](excursion-bounds-axiom-audit.txt) | 38 |
 | [Comparison](geometric-comparison-axiom-audit.txt) and [information cost](geometric-cost-axiom-audit.txt) | 27 |
+
+### Finite fillings and limit audit
+
+The [finite fillings](finite-fillings-axiom-audit.txt) and
+[limit argument](uniform-fillings-axiom-audit.txt) add 11 entries each.
+All 22 use **propext**, **Classical.choice** and **Quot.sound**.
+The total is **1,383 entries across 83 audits**.

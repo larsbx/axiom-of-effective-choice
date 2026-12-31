@@ -1,5 +1,5 @@
 name = "aec"
-defaultTargets = ["AEC", "Quantitative", "EvidenceGap", "Authorized", "AuthorizedExamples", "FiniteDecoder", "Supplier", "SupplierControls", "CardinalInformation", "Impossibility", "ExtensionSplitting", "FreeUltrafilter", "WildOrbit", "EarringWords", "Winding", "WildHomology", "WildExtension", "GradeExamples", "TailWords", "KernelEquations", "RankOne", "AdditiveSection", "SingularTriangle", "SingularOne", "HurewiczOne", "EarringSpace", "EarringComparison", "GeometricWinding", "NestedLoops", "GeometricSection", "WindingComparison", "WordTraversal", "FiniteProjections", "ProjectionBounds", "BouquetCover", "TurnLift", "FiniteFreeness", "Excursions", "ExcursionWords", "QuietLoops", "ExcursionBounds", "GeometricComparison", "GeometricCost", "ComplexAEC", "ExactKernel", "ExactAEC", "ExactComplex", "RootCertificates", "CoverageKernel", "Coverage", "CoverageFixtures", "CoverageControls", "Kronecker", "PrimitiveShift", "GeneralCover", "Generate", "GeneralControls", "FastArithmetic", "FastProposal", "FastGenerate", "FastControls", "SpanSolve", "Relations", "RationalFactors", "AdaptiveCover", "AdaptiveGenerate", "AdaptiveControls", "Radix", "Separate", "Recover", "GridFree", "Direct", "Work", "RadixControls", "BitRoot", "BitFraction", "BitGenerate", "BitCost", "BitSound", "BitSelect", "BitControls"]
+defaultTargets = ["AEC", "Quantitative", "EvidenceGap", "Authorized", "AuthorizedExamples", "FiniteDecoder", "Supplier", "SupplierControls", "CardinalInformation", "Impossibility", "ExtensionSplitting", "FreeUltrafilter", "WildOrbit", "EarringWords", "Winding", "WildHomology", "WildExtension", "GradeExamples", "TailWords", "KernelEquations", "RankOne", "AdditiveSection", "SingularTriangle", "SingularOne", "HurewiczOne", "EarringSpace", "EarringComparison", "GeometricWinding", "NestedLoops", "GeometricSection", "WindingComparison", "WordTraversal", "FiniteProjections", "ProjectionBounds", "BouquetCover", "TurnLift", "FiniteFreeness", "Excursions", "ExcursionWords", "QuietLoops", "ExcursionBounds", "GeometricComparison", "GeometricCost", "FiniteFillings", "UniformFillings", "ComplexAEC", "ExactKernel", "ExactAEC", "ExactComplex", "RootCertificates", "CoverageKernel", "Coverage", "CoverageFixtures", "CoverageControls", "Kronecker", "PrimitiveShift", "GeneralCover", "Generate", "GeneralControls", "FastArithmetic", "FastProposal", "FastGenerate", "FastControls", "SpanSolve", "Relations", "RationalFactors", "AdaptiveCover", "AdaptiveGenerate", "AdaptiveControls", "Radix", "Separate", "Recover", "GridFree", "Direct", "Work", "RadixControls", "BitRoot", "BitFraction", "BitGenerate", "BitCost", "BitSound", "BitSelect", "BitControls"]
 
 [[require]]
 name = "mathlib"
@@ -248,3 +248,9 @@ name = "GeometricComparison"
 
 [[lean_lib]]
 name = "GeometricCost"
+
+[[lean_lib]]
+name = "FiniteFillings"
+
+[[lean_lib]]
+name = "UniformFillings"
