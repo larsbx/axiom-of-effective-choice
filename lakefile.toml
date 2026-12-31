@@ -1,5 +1,5 @@
 name = "aec"
-defaultTargets = ["AEC", "Quantitative", "EvidenceGap", "Authorized", "AuthorizedExamples", "FiniteDecoder", "Supplier", "SupplierControls", "CardinalInformation", "Impossibility", "ExtensionSplitting", "FreeUltrafilter", "WildOrbit", "EarringWords", "Winding", "WildHomology", "WildExtension", "GradeExamples", "ComplexAEC", "ExactKernel", "ExactAEC", "ExactComplex", "RootCertificates", "CoverageKernel", "Coverage", "CoverageFixtures", "CoverageControls", "Kronecker", "PrimitiveShift", "GeneralCover", "Generate", "GeneralControls", "FastArithmetic", "FastProposal", "FastGenerate", "FastControls", "SpanSolve", "Relations", "RationalFactors", "AdaptiveCover", "AdaptiveGenerate", "AdaptiveControls", "Radix", "Separate", "Recover", "GridFree", "Direct", "Work", "RadixControls", "BitRoot", "BitFraction", "BitGenerate", "BitCost", "BitSound", "BitSelect", "BitControls"]
+defaultTargets = ["AEC", "Quantitative", "EvidenceGap", "Authorized", "AuthorizedExamples", "FiniteDecoder", "Supplier", "SupplierControls", "CardinalInformation", "Impossibility", "ExtensionSplitting", "FreeUltrafilter", "WildOrbit", "EarringWords", "Winding", "WildHomology", "WildExtension", "GradeExamples", "TailWords", "KernelEquations", "RankOne", "AdditiveSection", "SingularTriangle", "SingularOne", "HurewiczOne", "EarringSpace", "EarringComparison", "GeometricWinding", "NestedLoops", "GeometricSection", "WindingComparison", "ComplexAEC", "ExactKernel", "ExactAEC", "ExactComplex", "RootCertificates", "CoverageKernel", "Coverage", "CoverageFixtures", "CoverageControls", "Kronecker", "PrimitiveShift", "GeneralCover", "Generate", "GeneralControls", "FastArithmetic", "FastProposal", "FastGenerate", "FastControls", "SpanSolve", "Relations", "RationalFactors", "AdaptiveCover", "AdaptiveGenerate", "AdaptiveControls", "Radix", "Separate", "Recover", "GridFree", "Direct", "Work", "RadixControls", "BitRoot", "BitFraction", "BitGenerate", "BitCost", "BitSound", "BitSelect", "BitControls"]
 
 [[require]]
 name = "mathlib"
@@ -173,3 +173,42 @@ name = "WildExtension"
 
 [[lean_lib]]
 name = "GradeExamples"
+
+[[lean_lib]]
+name = "TailWords"
+
+[[lean_lib]]
+name = "KernelEquations"
+
+[[lean_lib]]
+name = "RankOne"
+
+[[lean_lib]]
+name = "AdditiveSection"
+
+[[lean_lib]]
+name = "SingularTriangle"
+
+[[lean_lib]]
+name = "SingularOne"
+
+[[lean_lib]]
+name = "HurewiczOne"
+
+[[lean_lib]]
+name = "EarringSpace"
+
+[[lean_lib]]
+name = "EarringComparison"
+
+[[lean_lib]]
+name = "GeometricWinding"
+
+[[lean_lib]]
+name = "NestedLoops"
+
+[[lean_lib]]
+name = "GeometricSection"
+
+[[lean_lib]]
+name = "WindingComparison"

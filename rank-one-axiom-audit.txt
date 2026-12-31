@@ -1,0 +1,4 @@
+'AEC.Wild.Torsionless' depends on axioms: [propext]
+'AEC.Wild.division_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Wild.factor' does not depend on any axioms
+'AEC.Wild.tower' depends on axioms: [propext, Classical.choice, Quot.sound]
