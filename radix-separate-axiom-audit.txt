@@ -1,0 +1,6 @@
+'AEC.RootCert.Radix.conjugate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Radix.Separates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Radix.separating' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Radix.common' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Radix.shift_simple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Radix.linear_span' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,11 @@
+case,verdict,radix_ns,adaptive_ns
+linear-16,found,4159914,58121463
+nonmonic-14,found,6202121,56567399
+cubic-base-12,found,1705267,24572544
+fourth-8,absent,16655969,297243822
+sixth-4,absent,7175707,1929820571
+distinct-10,found,19817516,228902566
+degree-16,absent,9036005,unmeasured
+degree-32,absent,28310687,unmeasured
+digit-linear,found,11066825,unmeasured
+digit-outside,absent,20387774,unmeasured

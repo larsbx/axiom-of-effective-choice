@@ -1,0 +1,16 @@
+'AEC.RootCert.Radix.mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Radix.height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Radix.base' does not depend on any axioms
+'AEC.RootCert.Radix.digits' does not depend on any axioms
+'AEC.RootCert.Radix.length_digits' depends on axioms: [propext]
+'AEC.RootCert.Radix.degree_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Radix.unpack' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Radix.coeff_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Radix.sample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Radix.recover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Radix.sample_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Radix.pairs' depends on axioms: [propext]
+'AEC.RootCert.Radix.mem_pairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Radix.pool' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Radix.pool_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Radix.pool_complete' depends on axioms: [propext, Classical.choice, Quot.sound]

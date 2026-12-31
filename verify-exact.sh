@@ -37,9 +37,17 @@ audit RationalFactors rational-factors-axiom-audit.txt
 audit AdaptiveCover adaptive-cover-axiom-audit.txt
 audit AdaptiveGenerate adaptive-generate-axiom-audit.txt
 audit AdaptiveControls adaptive-controls-axiom-audit.txt
+audit Radix radix-axiom-audit.txt
+audit Separate radix-separate-axiom-audit.txt
+audit Recover radix-recover-axiom-audit.txt
+audit GridFree radix-grid-free-axiom-audit.txt
+audit Direct radix-direct-axiom-audit.txt
+audit Work radix-work-axiom-audit.txt
+audit RadixControls radix-controls-axiom-audit.txt
 lean -j 2 --run GeneralReplay.lean
 lean -j 2 --run FastBench.lean
 lean -j 2 --run AdaptiveBench.lean
+lean -j 2 --run RadixBench.lean
 run_case() {
   local status="$1" expected="$2" result code=0
   shift 2

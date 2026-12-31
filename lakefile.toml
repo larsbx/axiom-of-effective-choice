@@ -1,5 +1,5 @@
 name = "aec"
-defaultTargets = ["AEC", "ComplexAEC", "ExactKernel", "ExactAEC", "ExactComplex", "RootCertificates", "CoverageKernel", "Coverage", "CoverageFixtures", "CoverageControls", "Kronecker", "PrimitiveShift", "GeneralCover", "Generate", "GeneralControls", "FastArithmetic", "FastProposal", "FastGenerate", "FastControls", "SpanSolve", "Relations", "RationalFactors", "AdaptiveCover", "AdaptiveGenerate", "AdaptiveControls"]
+defaultTargets = ["AEC", "ComplexAEC", "ExactKernel", "ExactAEC", "ExactComplex", "RootCertificates", "CoverageKernel", "Coverage", "CoverageFixtures", "CoverageControls", "Kronecker", "PrimitiveShift", "GeneralCover", "Generate", "GeneralControls", "FastArithmetic", "FastProposal", "FastGenerate", "FastControls", "SpanSolve", "Relations", "RationalFactors", "AdaptiveCover", "AdaptiveGenerate", "AdaptiveControls", "Radix", "Separate", "Recover", "GridFree", "Direct", "Work", "RadixControls"]
 
 [[require]]
 name = "mathlib"
@@ -80,3 +80,24 @@ name = "AdaptiveGenerate"
 
 [[lean_lib]]
 name = "AdaptiveControls"
+
+[[lean_lib]]
+name = "Radix"
+
+[[lean_lib]]
+name = "Separate"
+
+[[lean_lib]]
+name = "Recover"
+
+[[lean_lib]]
+name = "GridFree"
+
+[[lean_lib]]
+name = "Direct"
+
+[[lean_lib]]
+name = "Work"
+
+[[lean_lib]]
+name = "RadixControls"

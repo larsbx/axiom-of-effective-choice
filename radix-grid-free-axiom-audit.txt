@@ -1,0 +1,9 @@
+'AEC.RootCert.Radix.systems' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Radix.test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Radix.jobs' does not depend on any axioms
+'AEC.RootCert.Radix.stage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Radix.test_covers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Radix.uniform' depends on axioms: [propext, Quot.sound]
+'AEC.RootCert.Radix.stage_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Radix.generateCover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Radix.generated_covers' depends on axioms: [propext, Classical.choice, Quot.sound]

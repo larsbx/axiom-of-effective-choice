@@ -395,6 +395,162 @@ bypassed. It covered $Y^2-2$ over $\mathbb Q(\sqrt2)$ at stage 1 in
 46.51 ms. The driver rejects a deleted multiplier for both covers.
 CI runs one repetition with 32 baseline trials and no timing threshold.
 
+## How can we avoid both Cartesian grids?
+
+For $F=Y^{32}-X$ and $m=X^2-2$, raising a putative root to the
+64th power gives 2. Eisenstein at 2 makes $T^{64}-2$ irreducible.
+A degree-64 element cannot belong to a quadratic field. The
+[direct generator](Direct.lean) discovers the relation from the input
+and checks the divisibility identity. No root coordinates or interpolation
+values need to be guessed.
+
+**Result.** For a valid marked minimal polynomial, **Radix.select** terminates
+and returns a checked expression for a fixed root exactly when one exists.
+**select_sound**, **select_absent_iff** and **select_natural** use the
+same interpretation at $z$ as #7. The returned expression commutes with
+every field automorphism of $\mathbb C$ acting on the marked generator.
+For a nonzero specialization, **Radix.generateCover** covers every root in
+$K=\mathbb Q(z)$. The proof of coverage is attached to the algorithm.
+An arbitrary list copied from elsewhere has no such guarantee.
+
+### Which inputs can finish early?
+
+A repeated linear factor has its root at the mean of the roots counted
+with multiplicity. Try this value from the two highest normalized coefficients,
+then the existing cheap probes. For an exclusion, divide by a proposed
+derivative gcd, seek one unshifted relation on the quotient, and try
+eleven small Eisenstein primes. Repeat the proposed block according to
+the degree ratio and reconstruct the multiplier and correction. The full
+**verifyCover** check protects against wrong multiplicities, bad
+normalization and failed factorization heuristics. Finally try $X+j$
+for a short interval of integers $j$. Every local hit passes **check**.
+
+If these tests miss, a zero specialization still admits the local
+expression zero. Failure of that last check supplies the nonzero
+hypothesis for the complete branch.
+
+### How can one integer evaluation replace an interpolation grid?
+
+Fix a shift $c$ and find a nonzero rational annihilator $A$ of $Y+cX$
+using the proved elimination routine from #7. Clear denominators to get
+an integer polynomial $L$ with coefficient list length $s$. In
+[Radix.lean](Radix.lean) put
+
+$$
+H = 2^s \sum_i |L_i|, \qquad b=2H+1.
+$$
+
+Mignotte's coefficient bound and the Mahler measure estimate in Mathlib
+give $|g_i|\le H$ for each integral divisor $g$ of $L$. The complementary
+factor is a nonzero integer polynomial and has Mahler measure at least
+one. Thus the centered remainder of $g(b)$ modulo $b$ is exactly $g_0$.
+Subtract it, divide by $b$ and repeat. **unpack** proves reconstruction,
+including negative digits. **sample_ne** proves $L(b)\ne0$.
+
+Scan signed divisors through $\lfloor\sqrt{|L(b)|}\rfloor$, keeping
+each divisor and its partner. Decode each in $s$ digits. Retain nonzero
+polynomials of degree at most $d=\deg m$. Gauss's lemma and
+**pool_complete** show that every irreducible rational divisor of $A$
+of degree at most $d$ occurs up to a scalar. Spurious decoded polynomials
+are harmless because the next step solves a system for every survivor.
+
+### Why can linear elimination recover all field roots?
+
+[Separate.lean](Separate.lean) avoids a finite set of collisions. Choose
+a natural $c$ such that whenever $x,y$ are roots of $F(z,Y)$ and
+$\sigma(x+cz)=y+cz$, the automorphism $\sigma$ fixes $z$.
+Indeed, if $\sigma z\ne z$, this equality forces
+$c=(y-\sigma x)/(\sigma z-z)$, with only finitely many roots and conjugates.
+
+Suppose a survivor $B$ vanishes at $t=w+cz$ for some root $w$.
+Any automorphism fixing $t$ fixes both $z$ and $w$, so both lie in
+$\mathbb Q(t)$. Its degree is at least $d$ and at most $\deg B\le d$.
+Consequently $w\in K$ and $B$ is a scalar multiple of the minimal
+polynomial of $t$. A second common root would give a conjugate of $t$.
+Separation forces the conjugating automorphism to fix $z$, hence $w$.
+The common root is unique and simple in $B(Y+cz)$, even for repeated $F$.
+
+Therefore the common divisor is constant or linear. Bézout gives
+$r\in K$ and $U,V\in K[Y]$ satisfying
+
+$$
+Y = r + F(z,Y)U + B(Y+cz)V.
+$$
+
+[Recover.lean](Recover.lean) solves for these quantities by rational
+elimination with an additional multiple of $m$ before specialization.
+For any shift, a solved system forces $w=r$ at every common root.
+For a separating shift, every system eventually solves. The
+[stage schedule](GridFree.lean) revisits earlier shifts and relation
+bounds while increasing the divisor and multiplier limits. A stage
+accepts only if **all** systems solve, then checks the recovered local
+certificates. A field root cannot disappear because its shifted minimal
+polynomial divides the annihilator and has degree at most $d$.
+This argument proves both coverage on success and eventual success.
+Neither the direct heuristics nor the old grid search enter the proof.
+
+### What work is bounded?
+
+[Work.lean](Work.lean) counts projections of one row against a pivot.
+The instrumented solver returns the same row as **Adaptive.solve**.
+With $r$ input rows it performs at most $r(r+1)/2$ projections, including
+the target. The cost of each projection depends on the row and coefficient
+sizes. For stage $n$, write $R=3n^2+n$ and $S=2n^4+1$.
+
+| Quantity | Lean bound |
+|---|---|
+| Direct local proposals before the final zero check | $2\,\mathrm{length}(p)+8$ |
+| Shift and relation-bound pairs | $(n+1)^2$ |
+| Signed trial values per admitted sample | $S$ |
+| Decoded candidates per admitted sample | $2S$ |
+| Recovery rows per candidate | $R$ |
+| Relation rows for degree $j$ at bound $i$ | $2i^2+j\le R$ |
+| Projections charged to stage $n$ | $(n+1)^2(n+1+2S)R(R+1)/2$ |
+| Projections through stage $n$ | $(n+1)^3(n+1+2S)R(R+1)/2$ |
+
+The charge includes every scheduled pair and every attempted degree even
+when the executable stops early. Samples with $\lfloor\sqrt{|L(b)|}\rfloor>n^4$
+are deferred. The bounds are polynomial in the stage index. **The first
+successful stage can be very large.** The single scalar scan can be
+exponential in the bit length of its argument. These proofs give no
+polynomial bound in the original input size, on rational bit operations,
+or on wall time. They also exclude the cost of preprocessing, gcds,
+checking identities and constructing the rows.
+
+### How does it compare with #7?
+
+The [benchmark driver](RadixBench.lean) runs both selectors to completion
+on six larger cases. The [recorded nanoseconds](radix-benchmark.csv) come
+from [this GitHub Actions run](https://github.com/larsbx/axiom-of-effective-choice/actions/runs/52999711665)
+using Lean 4.36.0 on Ubuntu 24.04. That run compiled the new declarations
+and driver in one session. Medians below use five repetitions, alternating
+which selector runs first. The timing includes generation and internal
+checks. It excludes compilation, preflight, the external verdict check and
+rechecking a returned root. Unless specified, $X^2=2$.
+
+| Target | Answer | Radix ms | #7 ms | Ratio of medians (#7 / Radix) |
+|---|---|---:|---:|---:|
+| $(Y-101-3X)^{16}$ | Found | 4.160 | 58.121 | 14.0 |
+| $(XY+X-1)^{14}$ | Found | 6.202 | 56.567 | 9.1 |
+| $(Y-X-2)^{12}$ with $X^3=2$ | Found | 1.705 | 24.573 | 14.4 |
+| $(Y^2-X)^8$ | Absent | 16.656 | 297.244 | 17.8 |
+| $(Y^3-X)^4$ | Absent | 7.176 | 1,929.821 | 268.9 |
+| $\prod_{j=2}^{11}(Y-X-j)$ | Found | 19.818 | 228.903 | 11.6 |
+| $Y^{16}-X$ | Absent | 9.036 | Unmeasured | — |
+| $Y^{32}-X$ | Absent | 28.311 | Unmeasured | — |
+
+These eight inputs exercise the direct path. Preflight requires checked
+evidence and rejects deletion of an exclusion multiplier. The comparison
+covers inputs where the #7 preflight succeeds by round 2. For the two
+higher degrees only the new implementation was timed. The ratios describe
+these specific cases and do not bound other inputs.
+
+Two further controls explicitly bypass the direct path. Stage 3 recovered
+a root of $Y-X$ over the quadratic field in 11.067 ms and returned an empty
+menu for $Y^2+1$ over $\mathbb Q$ with $m=X$ in 20.388 ms. These test the
+complete branch on small inputs. The standard CI replay runs the driver
+once without timing thresholds.
+
 ## What the audit shows
 
 The original executable fragment started from [#3 at 80823d7](https://github.com/larsbx/axiom-of-effective-choice/commit/80823d7f7342e4037462d83ac75901630777f763). The Lean 4.36.0 and Mathlib pins are unchanged. The old 56 declarations retain their receipts.
@@ -459,3 +615,26 @@ seven use **propext** and **Quot.sound**, and 101 use those two plus
 The executable receives erased validity proofs. No new axiom, admitted
 proof or native decision oracle appears. The benchmark driver, elapsed
 times and observations about particular runs are outside this count.
+
+### Single-evaluation and elimination audit
+
+Starting from [#7 at ceea63a](https://github.com/larsbx/axiom-of-effective-choice/commit/ceea63af38503a82a3dac3a045c57f366d542698),
+seven receipts add 76 declarations for **572 entries across 32 audits**.
+
+| Receipt | Entries | Scope |
+|---|---:|---|
+| [Radix](radix-axiom-audit.txt) | 16 | Coefficient bound, signed decoding and divisor recovery |
+| [Separation](radix-separate-axiom-audit.txt) | 6 | Conjugation, separation, simple roots and linear identities |
+| [Recovery](radix-recover-axiom-audit.txt) | 8 | Row construction, eventual reduction and root recovery |
+| [Complete search](radix-grid-free-axiom-audit.txt) | 9 | Coverage and termination of the bounded stages |
+| [Direct path](radix-direct-axiom-audit.txt) | 13 | Proposal checking, selector correctness and transport |
+| [Cost model](radix-work-axiom-audit.txt) | 19 | Instrumented elimination, probe, scan, stage and prefix bounds |
+| [Controls](radix-controls-axiom-audit.txt) | 5 | Kernel reductions for signed digits, factor recovery, budget refusal, repeated roots and exclusion |
+
+Five additions have no axiom dependencies, four use **propext** alone,
+five use **propext** and **Quot.sound**, and 62 also use **Classical.choice**.
+The proofs use classical algebra and analysis, including Mathlib's Mahler
+measure bound. The executable evaluates integer and rational expressions.
+The earlier 496 entries and dependency pins are unchanged. No new axiom,
+admitted proof or native decision oracle appears. IO and benchmark timings
+are outside the formal cost model.
