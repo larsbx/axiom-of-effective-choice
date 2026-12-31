@@ -1,0 +1,7 @@
+'AEC.Earring.Excursions.angle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Earring.Excursions.angle_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Earring.Excursions.angle_cont' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Earring.Excursions.shrink' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Earring.Excursions.shrink_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Earring.Excursions.contract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Earring.Excursions.quiet' depends on axioms: [propext, Classical.choice, Quot.sound]

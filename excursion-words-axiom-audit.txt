@@ -1,0 +1,8 @@
+'AEC.Earring.Excursions.circle_detects' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Earring.Excursions.one_circle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Earring.Excursions.Visit.loop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Earring.Excursions.Visit.silent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Earring.Excursions.Visit.fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Earring.Excursions.Visit.letters' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Earring.Excursions.Visit.read' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Earring.Excursions.Visit.erase' depends on axioms: [propext, Classical.choice, Quot.sound]

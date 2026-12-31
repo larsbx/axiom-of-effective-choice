@@ -16,7 +16,22 @@ When orbit representatives and equivalences from the representatives are given a
 
 [FiniteDecoder.lean](FiniteDecoder.lean) builds an equivariant decoder or returns a blocking mark. [Supplier.lean](Supplier.lean) checks scoped grants and revocations and finds an authorized scheme within a bit budget. See the [authority assumptions and exact guarantees](DISTILLATION.md#who-may-supply-a-mark-and-how-do-we-decode-it) and [executable replay](SupplierReplay.lean).
 
-[CardinalInformation.lean](CardinalInformation.lean) and [Impossibility.lean](Impossibility.lean) prove a sharp cardinal threshold and classify five disjoint grades. [GradeExamples.lean](GradeExamples.lean) exercises all five, including split and nonsplit extensions, free ultrafilters and the Hawaiian earring in a countable word model. See [the proofs and topological boundary](DISTILLATION.md#when-is-selection-absolutely-impossible).
+[CardinalInformation.lean](CardinalInformation.lean) and [Impossibility.lean](Impossibility.lean) prove a sharp cardinal threshold and classify five disjoint grades. [GradeExamples.lean](GradeExamples.lean) exercises all five, including split and nonsplit extensions, free ultrafilters and the Hawaiian earring in a countable word model. See [the classification](DISTILLATION.md#when-is-selection-absolutely-impossible).
+
+The [Hawaiian earring development](DISTILLATION.md#singular-homology-and-additive-sections)
+proves that the winding map admits an additive section in the
+[word model](AdditiveSection.lean) and independently in
+[integral singular homology](GeometricSection.lean) of the shrinking
+wedge. [HurewiczOne.lean](HurewiczOne.lean) proves the degree-one
+comparison with based loops. [WordTraversal.lean](WordTraversal.lean)
+realizes every coherent word by a continuous loop. The [comparison map](GeometricComparison.lean)
+is surjective, equivariant and winding-preserving. Its injectivity remains
+open. [UniformFillings.lean](UniformFillings.lean) reduces full loop
+separation to equicontinuity of the finite fillings in each fixed circle.
+[GeometricCost.lean](GeometricCost.lean) proves that the exact
+minimum number of external marks is the continuum for both all-ones
+lifts and additive sections under circle permutations. See the
+[proof and remaining separation question](DISTILLATION.md#what-can-symmetry-rule-out-on-the-geometric-earring).
 
 ## Verification
 
@@ -215,10 +230,12 @@ The original exact-root extension covers 83 project declarations and five standa
 library probes. Separate fixtures cover the polynomial coverage extension. The older 41 core and 15 complex receipts are unchanged.
 See the [audit table](DISTILLATION.md#what-the-audit-shows) for the dependency breakdown.
 
-The 56 receipts cover 1,005 entries, including 72 for the accelerator,
+The 83 receipts cover 1,383 entries, including 72 for the accelerator,
 115 for the adaptive generator, 76 for single-evaluation recovery, 125
 for the bit-bounded generator, 36 for quantitative symmetry, 31 for authorized marking,
-72 for supplier authority and finite decoding, and 169 for cardinal information and impossibility. The 75 coverage entries
+72 for supplier authority and finite decoding, 169 for cardinal information and impossibility,
+247 for singular homology and additive sections, 109 for the geometric
+comparison and information cost, and 22 for finite fillings and their limits. The 75 coverage entries
 include 14 generated verdicts, 12 successful coverage checks and 14 controls.
 Use `python check_coverage.py` for an additional exact-arithmetic cross-check
 on 50 targets. This optional check has no role in the Lean proof.
