@@ -37,18 +37,17 @@ audit RationalFactors rational-factors-axiom-audit.txt
 audit AdaptiveCover adaptive-cover-axiom-audit.txt
 audit AdaptiveGenerate adaptive-generate-axiom-audit.txt
 audit AdaptiveControls adaptive-controls-axiom-audit.txt
-# Check the new proof chain in a single Lean session.
-{
-  echo 'import AdaptiveControls'
-  echo 'import Mathlib.Analysis.Polynomial.MahlerMeasure'
-  for mod in Radix Separate Recover GridFree Direct Work RadixControls RadixBench; do
-    sed '/^import /d' "$mod.lean"
-  done
-} > "$tmp/Chain.lean"
-lean -j 2 --run "$tmp/Chain.lean" --bench
+audit Radix radix-axiom-audit.txt
+audit Separate radix-separate-axiom-audit.txt
+audit Recover radix-recover-axiom-audit.txt
+audit GridFree radix-grid-free-axiom-audit.txt
+audit Direct radix-direct-axiom-audit.txt
+audit Work radix-work-axiom-audit.txt
+audit RadixControls radix-controls-axiom-audit.txt
 lean -j 2 --run GeneralReplay.lean
 lean -j 2 --run FastBench.lean
 lean -j 2 --run AdaptiveBench.lean
+lean -j 2 --run RadixBench.lean
 run_case() {
   local status="$1" expected="$2" result code=0
   shift 2

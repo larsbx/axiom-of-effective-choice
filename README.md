@@ -144,6 +144,31 @@ See the [completeness argument](DISTILLATION.md#how-can-we-avoid-enumerating-pro
 and [stress measurements](adaptive-benchmark.csv). The arithmetic search can
 still be costly in field degree, coefficient height and interpolation grid size.
 
+### Selection without Cartesian arithmetic grids
+
+[Direct.lean](Direct.lean) exports `AEC.RootCert.Radix.select low p h`.
+It checks short root proposals and Eisenstein exclusions before using the
+complete [separating shift search](GridFree.lean). Both paths avoid the
+coordinate tuples and interpolation grids from #7. The old interfaces
+remain available for comparison.
+
+- `Radix.select` requires `Valid low`. It returns a checked root expression
+  or proves absence, including correct handling of the zero equation.
+- `Radix.generateCover` requires `NonzeroInput low p` and returns a menu
+  covering all field roots. The coverage guarantee is a Lean theorem about
+  this computation. Keep the input and computation when relying on an empty menu.
+- `Radix.direct` and `Radix.stage` can return an inconclusive outer `none`.
+  A successful stage with an empty list certifies absence for a valid input.
+
+```bash
+lake build RadixControls
+lake env lean -j2 --run RadixBench.lean --bench
+```
+
+[Explicit bounds](DISTILLATION.md#what-work-is-bounded) cover probe counts,
+scalar scans and elimination projections. A single integer sample can still
+be large. There is no polynomial bit-time guarantee.
+
 ### Reproduce the audits
 
 Run from the repository root in Bash with the pinned toolchain.
@@ -158,8 +183,8 @@ The original exact-root extension covers 83 project declarations and five standa
 library probes. Separate fixtures cover the polynomial coverage extension. The older 41 core and 15 complex receipts are unchanged.
 See the [audit table](DISTILLATION.md#what-the-audit-shows) for the dependency breakdown.
 
-The 25 receipts cover 496 declarations, including 72 for the accelerator and
-115 for the adaptive generator. The 75 coverage entries
+The 32 receipts cover 572 declarations, including 72 for the accelerator,
+115 for the adaptive generator and 76 for single-evaluation recovery. The 75 coverage entries
 include 14 generated verdicts, 12 successful coverage checks and 14 controls.
 Use `python check_coverage.py` for an additional exact-arithmetic cross-check
 on 50 targets. This optional check has no role in the Lean proof.

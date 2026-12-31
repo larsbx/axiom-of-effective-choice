@@ -1,0 +1,8 @@
+'AEC.RootCert.Radix.basis' depends on axioms: [propext, Quot.sound]
+'AEC.RootCert.Radix.matrix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Radix.variableRow' depends on axioms: [propext, Quot.sound]
+'AEC.RootCert.Radix.reduce' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Radix.coordinates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Radix.eventually_reduced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Radix.solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Radix.solution_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
