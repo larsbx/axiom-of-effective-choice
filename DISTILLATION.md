@@ -695,6 +695,76 @@ $Q=-(2^{89}+3)/(2^{61}+1)$.
 | $Y^{11}=(-3/5)^{11}X^{77}$ | 847 | Found | 0.194 | Unmeasured |
 | $Y^{128}=3$ over $X^3=2$ | 315 | Absent | 0.266 | Unmeasured |
 
+## How much information breaks a symmetry?
+
+Consider the two roots of $Y^2-2$ in $\mathbb Q(\sqrt2)$. If the
+generator is unmarked, conjugation exchanges the roots and fixes the
+equation. A selector commuting with conjugation cannot return either root
+from the equation alone. A mark with two possible values exchanged by
+conjugation suffices. A bit that stays unchanged under conjugation would
+still leave the obstruction in place. This illustrates why the action on
+the mark matters. The earlier root algorithms retain a marked generator.
+
+### The exact external budget
+
+Fix one input. Let $G$ be its group of allowed symmetries and $X$ a
+finite nonempty set of possible outputs with a $G$-action. The group can
+be infinite. A supplier gives a mark in a finite nonempty $G$-set $M$.
+A decoder must work on every mark and satisfy $f(gm)=g f(m)$.
+[Quantitative.lean](Quantitative.lean) proves the sharp thresholds
+
+$$
+\begin{aligned}
+\mu_G(X)&=\min_{x\in X}|Gx|=\min_{x\in X}[G:G_x],\\
+\mathrm{Feasible}(n)&\iff \mu_G(X)\le n,\\
+\mathrm{EncodableAt}(b)&\iff \lceil\log_2\mu_G(X)\rceil\le b.
+\end{aligned}
+$$
+
+Here $G_x$ fixes the output $x$. The first threshold counts possible
+mark values. The second asks for an injection of the mark set into
+$2^b$ fixed-width words. Unused words are allowed.
+
+Take any mark $m$. For each $g$, the output $g f(m)$ occurs at $gm$.
+The decoder's range therefore contains the entire orbit of $f(m)$, so
+$|M|\ge\mu_G(X)$. For equality, use a smallest orbit as the mark space
+and inclusion as the decoder. Lean proves these steps in
+**decoder_lower_bound**, **minimum_marks**, **least_index** and
+**minimum_bits**. By **zero_bits_iff**, zero bits suffice exactly when
+some output is fixed by every symmetry.
+
+### How much extra information can evidence require?
+
+At an AEC input, compare **Realized** (witnesses admitting accepted
+evidence) with **Fiber** (accepted witness–certificate pairs).
+Assume both spaces are finite and inhabited and that forgetting evidence
+commutes with the actions. **witness_le_certificate** proves that the
+witness needs at most the bits required by the pair. If each witness has
+at most one accepted certificate, **unique_evidence_eq** proves equality.
+
+[EvidenceGap.lean](EvidenceGap.lean) gives one witness and $n>0$
+accepted evidence values. Each permutation of the pairs defines an AEC
+self-equivalence fixing the witness. The pair action is transitive, so
+the only pair orbit has size $n$.
+
+| Evidence values | Witness bits | Pair bits | Consequence |
+|---:|---:|---:|---|
+| 1 | 0 | 0 | Unique evidence |
+| 2 | 0 | 1 | The original swap obstruction |
+| 3 | 0 | 2 | **three_control** rules out one bit |
+| $2^k$ | 0 | $k$ | **exact_gap** realizes every natural gap |
+
+For any proposed bound $b$, **unbounded_gap** instantiates $k=b+1$.
+Even when no mark is needed to choose the answer, $b$ bits cannot
+select an accepted pair equivariantly.
+
+**Scope.** These are classical minimum theorems for unrestricted external
+marks at one input. The upper bound lets the supplier name the output
+itself. It leaves open how to acquire such a mark, which marks a protocol
+authorizes and how to construct a uniform selector across presentations.
+The bit count measures neither running time nor serialized proof length.
+In particular it is independent of the arithmetic cost model above.
+
 ## What the audit shows
 
 The original executable fragment started from [#3 at 80823d7](https://github.com/larsbx/axiom-of-effective-choice/commit/80823d7f7342e4037462d83ac75901630777f763). The Lean 4.36.0 and Mathlib pins are unchanged. The old 56 declarations retain their receipts.
@@ -804,3 +874,14 @@ and **Quot.sound**, and 61 also use **Classical.choice**. In particular,
 No new axioms, admissions or native decision oracles appear. The 572 earlier
 entries and version pins are unchanged. The clock, IO driver and timings
 are outside the audit.
+
+### Quantitative symmetry audit
+
+Starting from [#9 at 3cee120](https://github.com/larsbx/axiom-of-effective-choice/commit/3cee1203976fb6f59f10755f391c2a0db710c4e6),
+the [minimum theorem](quantitative-axiom-audit.txt) adds 19 entries
+and the [gap family](evidence-gap-axiom-audit.txt) adds 17, for
+**733 entries across 41 audits**. Nine additions have no axiom
+dependencies, one uses only **propext**, one only **Quot.sound**, two
+use both, and 23 also use **Classical.choice**. The last group includes
+both minimum theorems and the exact and unbounded gap results. The
+earlier receipts and toolchain pins are unchanged.
