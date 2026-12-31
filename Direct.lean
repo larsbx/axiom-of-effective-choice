@@ -1,5 +1,7 @@
 import GridFree
 
+set_option warningAsError true
+
 namespace AEC.RootCert.Radix
 open Polynomial ComplexCase
 
@@ -65,10 +67,9 @@ theorem direct_ok {low : Code} {p : Equation} {e : ProofCode ⊕ CoverProof}
   unfold direct at h
   dsimp only at h
   simp only [Option.orElse_eq_some] at h
-  rcases h with h|⟨_,h⟩
-  · rcases h with h|⟨_,h⟩
-    · exact ok _ h
-    obtain ⟨_,h',rfl⟩ := Option.map_eq_some_iff.mp h
+  rcases h with h|⟨_,h|⟨_,h⟩⟩
+  · exact ok _ h
+  · obtain ⟨_,h',rfl⟩ := Option.map_eq_some_iff.mp h
     exact (Option.filter_eq_some_iff.mp h').2
   exact ok _ h
 
@@ -143,3 +144,17 @@ theorem select_natural (e : ℂ ≃+* ℂ) (z : ℂ) (low : Code) (p : Equation)
   cases select low p h <;> simp [val_map]
 
 end AEC.RootCert.Radix
+
+#print axioms AEC.RootCert.Radix.centroid
+#print axioms AEC.RootCert.Radix.obstruction
+#print axioms AEC.RootCert.Radix.probe
+#print axioms AEC.RootCert.Radix.offsets
+#print axioms AEC.RootCert.Radix.direct
+#print axioms AEC.RootCert.Radix.probe_ok
+#print axioms AEC.RootCert.Radix.validDirect
+#print axioms AEC.RootCert.Radix.direct_ok
+#print axioms AEC.RootCert.Radix.nonzero_of_miss
+#print axioms AEC.RootCert.Radix.select
+#print axioms AEC.RootCert.Radix.select_sound
+#print axioms AEC.RootCert.Radix.select_absent_iff
+#print axioms AEC.RootCert.Radix.select_natural

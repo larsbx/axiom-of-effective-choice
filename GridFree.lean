@@ -1,5 +1,7 @@
 import Recover
 
+set_option warningAsError true
+
 namespace AEC.RootCert.Radix
 open Polynomial ComplexCase Adaptive
 variable {z : ℂ} {low : Code} {p : Equation}
@@ -116,3 +118,13 @@ theorem generated_covers (hz : IsAlgebraic ℚ z)
   exact test_covers hz hm ok
 
 end AEC.RootCert.Radix
+
+#print axioms AEC.RootCert.Radix.systems
+#print axioms AEC.RootCert.Radix.test
+#print axioms AEC.RootCert.Radix.jobs
+#print axioms AEC.RootCert.Radix.stage
+#print axioms AEC.RootCert.Radix.test_covers
+#print axioms AEC.RootCert.Radix.uniform
+#print axioms AEC.RootCert.Radix.stage_complete
+#print axioms AEC.RootCert.Radix.generateCover
+#print axioms AEC.RootCert.Radix.generated_covers

@@ -1,5 +1,7 @@
 import Direct
 
+set_option warningAsError true
+
 namespace AEC.RootCert.Radix
 open Adaptive
 
@@ -41,7 +43,7 @@ theorem pool_bound (d : ℕ) (l : List ℤ) :
   rw [List.length_map]
   have two (xs : List ℤ) (v : ℤ) :
       (xs.flatMap fun a => [a,v/a]).length = 2 * xs.length := by
-    induction xs <;> simp [*,Nat.mul_add,add_comm] <;> omega
+    induction xs <;> simp [*,Nat.mul_add,add_comm]; omega
   rw [pairs,two]
   apply Nat.mul_le_mul_left
   exact (List.length_filter_le _ _).trans (by simp [integers])
@@ -127,6 +129,23 @@ theorem stage_bound (low : Code) (p : Equation) (n : ℕ) :
     2 * stageWork low p n ≤ (n+1)^2 * cap n := by
   simpa [jobs,pow_two,stageWork,List.product,List.length_flatMap] using total_le (jobs n) (work low p n) (cap n) (work_le low p n)
 
+
+/-- Projection bound for the entire prefix up to and including stage N. -/
+theorem prefix_bound (low : Code) (p : Equation) (N : ℕ) :
+    2 * ((List.range (N+1)).map (stageWork low p)).sum ≤ (N+1)^3 * cap N := by
+  have e := total_le (List.range (N+1)) (stageWork low p) ((N+1)^2 * cap N)
+    (fun n hn => (stage_bound low p n).trans (by
+      have h := Nat.le_of_lt_succ (List.mem_range.mp hn)
+      unfold cap scanCap rowCap
+      gcongr))
+  rw [List.length_range] at e
+  exact e.trans_eq (by ring)
+
+theorem scan_bound (l : List ℤ) (n : ℕ) (h : (sample l).natAbs.sqrt ≤ n^4) :
+    (integers (sample l).natAbs.sqrt).length ≤ scanCap n := by
+  simp only [integers,List.length_map,List.length_range,scanCap]
+  omega
+
 theorem probe_bound (low : Code) (p f : Equation) :
     (centroid f :: Fast.probes low p).length + (offsets p.length).length ≤ 2*p.length+8 := by
   have e : (Fast.probes low p).length ≤ 6 := by
@@ -141,3 +160,23 @@ theorem probe_bound (low : Code) (p f : Equation) :
   omega
 
 end AEC.RootCert.Radix
+
+#print axioms AEC.RootCert.Radix.counted
+#print axioms AEC.RootCert.Radix.counted_spec
+#print axioms AEC.RootCert.Radix.pool_bound
+#print axioms AEC.RootCert.Radix.multiples_length
+#print axioms AEC.RootCert.Radix.matrix_length
+#print axioms AEC.RootCert.Radix.relation_length
+#print axioms AEC.RootCert.Radix.charge
+#print axioms AEC.RootCert.Radix.rowCap
+#print axioms AEC.RootCert.Radix.scanCap
+#print axioms AEC.RootCert.Radix.cap
+#print axioms AEC.RootCert.Radix.charge_le
+#print axioms AEC.RootCert.Radix.total_le
+#print axioms AEC.RootCert.Radix.work
+#print axioms AEC.RootCert.Radix.work_le
+#print axioms AEC.RootCert.Radix.stageWork
+#print axioms AEC.RootCert.Radix.stage_bound
+#print axioms AEC.RootCert.Radix.prefix_bound
+#print axioms AEC.RootCert.Radix.scan_bound
+#print axioms AEC.RootCert.Radix.probe_bound

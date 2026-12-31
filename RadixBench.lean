@@ -64,8 +64,29 @@ def runCase (t : Stress) (reps : ℕ) : IO Unit := do
   let prev := if t.compare then toString (median old) else "unmeasured"
   IO.println s!"{t.name},{verdict},{median times},{prev}"
 
+
+/-- Force the digit and elimination route, even if a quick certificate exists. -/
+@[noinline] def exactCase (low : Code) (p : Equation) (expected : Bool) : IO ℕ := do
+  let start ← IO.monoNanosNow
+  let cs := Radix.stage low p 3
+  let stop ← IO.monoNanosNow
+  let some menu := cs | throw <| IO.userError "no solved batch"
+  unless (scan (monicCode low) p menu).isSome == expected &&
+      menu.all (check (monicCode low) p) do throw <| IO.userError "bad elimination result"
+  return stop - start
+
+def exercise (reps : ℕ) : IO Unit := do
+  for (name,low,p,found) in [("digit-linear",[-2,0],[[0,-1],[1]],true),
+      ("digit-outside",[0],[[1],[],[1]],false)] do
+    let _ ← exactCase low p found
+    let mut ns := []
+    for _ in [:reps] do ns := (← exactCase low p found) :: ns
+    let verdict := if found then "found" else "absent"
+    IO.println s!"{name},{verdict},{median ns},unmeasured"
+
 def main (args : List String) : IO Unit := do
   let full := args == ["--bench"]
   unless full || args.isEmpty do throw <| IO.userError "usage: RadixBench.lean [--bench]"
   IO.println "case,verdict,radix_ns,adaptive_ns"
   for t in suite do runCase t (if full then 5 else 1)
+  exercise (if full then 5 else 1)

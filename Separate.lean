@@ -1,5 +1,7 @@
 import AdaptiveGenerate
 
+set_option warningAsError true
+
 namespace AEC.RootCert.Radix
 open Polynomial ComplexCase
 
@@ -156,3 +158,10 @@ theorem linear_span {c : ℚ} (hz : IsAlgebraic ℚ z)
   linear_combination -(X - C (coeffAt z r))*h
 
 end AEC.RootCert.Radix
+
+#print axioms AEC.RootCert.Radix.conjugate
+#print axioms AEC.RootCert.Radix.Separates
+#print axioms AEC.RootCert.Radix.separating
+#print axioms AEC.RootCert.Radix.common
+#print axioms AEC.RootCert.Radix.shift_simple
+#print axioms AEC.RootCert.Radix.linear_span

@@ -1,6 +1,8 @@
 import AdaptiveGenerate
 import Mathlib.Analysis.Polynomial.MahlerMeasure
 
+set_option warningAsError true
+
 namespace AEC.RootCert.Radix
 open Polynomial Adaptive
 
@@ -147,3 +149,20 @@ theorem pool_complete {d : ℕ} {b : Code} (nz : ofCoeffList b ≠ 0) {B : ℚ[X
   exact ⟨nu,len⟩
 
 end AEC.RootCert.Radix
+
+#print axioms AEC.RootCert.Radix.mass
+#print axioms AEC.RootCert.Radix.height
+#print axioms AEC.RootCert.Radix.base
+#print axioms AEC.RootCert.Radix.digits
+#print axioms AEC.RootCert.Radix.length_digits
+#print axioms AEC.RootCert.Radix.degree_bound
+#print axioms AEC.RootCert.Radix.unpack
+#print axioms AEC.RootCert.Radix.coeff_bound
+#print axioms AEC.RootCert.Radix.sample
+#print axioms AEC.RootCert.Radix.recover
+#print axioms AEC.RootCert.Radix.sample_ne
+#print axioms AEC.RootCert.Radix.pairs
+#print axioms AEC.RootCert.Radix.mem_pairs
+#print axioms AEC.RootCert.Radix.pool
+#print axioms AEC.RootCert.Radix.pool_small
+#print axioms AEC.RootCert.Radix.pool_complete

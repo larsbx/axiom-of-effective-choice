@@ -1,6 +1,8 @@
 import Radix
 import Separate
 
+set_option warningAsError true
+
 namespace AEC.RootCert.Radix
 open Polynomial ComplexCase Adaptive
 variable {z : ℂ} {low : Code} {p : Equation}
@@ -107,3 +109,12 @@ theorem solution_eq {g : Equation} {n : ℕ} {w : ℂ}
   linear_combination h
 
 end AEC.RootCert.Radix
+
+#print axioms AEC.RootCert.Radix.basis
+#print axioms AEC.RootCert.Radix.matrix
+#print axioms AEC.RootCert.Radix.variableRow
+#print axioms AEC.RootCert.Radix.reduce
+#print axioms AEC.RootCert.Radix.coordinates
+#print axioms AEC.RootCert.Radix.eventually_reduced
+#print axioms AEC.RootCert.Radix.solution
+#print axioms AEC.RootCert.Radix.solution_eq

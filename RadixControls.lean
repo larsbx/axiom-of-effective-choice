@@ -21,3 +21,9 @@ theorem tiny_exclusion :
       some true := by decide +kernel
 
 end AEC.RootCert.Radix.Tests
+
+#print axioms AEC.RootCert.Radix.Tests.negative_digits
+#print axioms AEC.RootCert.Radix.Tests.recover_factor
+#print axioms AEC.RootCert.Radix.Tests.zero_budget
+#print axioms AEC.RootCert.Radix.Tests.repeated_mean
+#print axioms AEC.RootCert.Radix.Tests.tiny_exclusion
