@@ -765,6 +765,93 @@ authorizes and how to construct a uniform selector across presentations.
 The bit count measures neither running time nor serialized proof length.
 In particular it is independent of the arithmetic cost model above.
 
+## What if the policy restricts the marks?
+
+Suppose the answer is unique but four certificates are interchangeable.
+A supplier allowed to name one certificate needs two bits. If the only
+authorized mark is a complete ordering, there are $4!=24$ possible marks,
+so four bits fail and five suffice. A supplier allowed only a label fixed
+by all permutations cannot help, however large the label space.
+
+[Authorized.lean](Authorized.lean) models a policy $P$ as a set of schemes.
+Each scheme specifies a finite nonempty mark set $M$ **and its action**
+by the input symmetry group $G$. The selector chooses one authorized scheme
+in advance. The supplier may then provide any mark in that scheme.
+The budget counts the bits needed to encode the **entire supplied mark**
+injectively. The protocol and the scheme choice are public and fixed.
+If the supplier may send just the first entry of a ranking, the policy
+has also authorized a different scheme.
+
+### Which schemes admit a decoder?
+
+Let $X$ be the output space, for instance the accepted pairs at this input.
+Write $G_m$ and $G_x$ for the subgroups fixing a mark and an output.
+The theorem **decoder_iff** gives an exact test
+
+$$
+\exists f:M\to X,\ \forall g,m,\ f(gm)=g f(m)
+\quad\Longleftrightarrow\quad
+\forall m\in M,\ \exists x\in X,\ G_m\le G_x.
+$$
+
+Necessity follows by taking $x=f(m)$. Conversely, choose one representative
+$m$ per mark orbit and a compatible $x$. Set $f(gm)=gx$. If $am=bm$,
+then $b^{-1}a$ fixes $m$ and hence $x$, so the definition agrees for both
+transporters. For a transitive action one test suffices. For a general
+scheme a single incompatible mark blocks the entire scheme.
+
+### What is the sharp authorized budget?
+
+Form the set $D$ of cardinalities of compatible schemes in $P$.
+If $D$ is empty, **impossible_iff** rules out every finite budget. This
+includes an empty policy. Otherwise **least_exists** gives $k=\min D$,
+even if the policy lists infinitely many schemes. **minimum_values** and
+**minimum_bits** prove both thresholds, including attainment
+
+$$
+\mathrm{Within}(n)\iff k\le n,\qquad
+\mathrm{Fits}(b)\iff \lceil\log_2 k\rceil\le b.
+$$
+
+For finite nonempty outputs, the unrestricted minimum of #10 is a lower
+bound. **all_schemes** recovers its encoding predicate exactly. Relaxing
+a policy retains every previously feasible size. An equivariant projection
+such as forgetting evidence preserves feasibility under the same policy.
+
+For finite $G$, let a menu $A$ authorize the coset spaces $G/H$ for
+$H\in A$. The stabilizer of the identity coset is $H$. **index_spectrum**
+and **coset_budget** specialize the formula to
+
+$$
+D=\{[G:H]\mid H\in A,\ \exists x\in X,\ H\le G_x\}.
+$$
+
+### Can authorization add arbitrarily many bits?
+
+[AuthorizedExamples.lean](AuthorizedExamples.lean) reuses the accepted
+pairs of #10 with the full permutation action on $n>1$ certificates.
+The unique witness still carries no distinguishing information.
+
+| Permitted scheme | Compatible mark count | Minimum bits |
+|---|---:|---:|
+| Name one certificate | $n$ | $\lceil\log_2 n\rceil$ |
+| Supply a full ordering | $n!$ | $\lceil\log_2(n!)\rceil$ |
+| Choose between an invariant default and a full ordering | $n!$ only | $\lceil\log_2(n!)\rceil$ |
+| Every scheme contains a fixed mark | None | Impossible |
+
+A name leaves permutations of the other certificates free. An ordering
+has trivial stabilizer. An invariant default leaves the entire group free.
+**default_or_ranking** shows why the cheapest listed scheme can be useless.
+**four_control** checks the two-, four- and five-bit boundaries above.
+For every $b$, **unbounded_overhead** takes $n=2^{b+2}$. Naming fits in
+$b+2$ bits, while a ranking fails even with $b$ extra bits and succeeds at
+its exact width.
+
+These are classical existence results for a specified policy at one input.
+They assume an external supplier and unrestricted equivariant decoding.
+Obtaining the mark, proving a real supplier has authority, and finding
+efficient decoders uniformly across inputs remain separate questions.
+
 ## What the audit shows
 
 The original executable fragment started from [#3 at 80823d7](https://github.com/larsbx/axiom-of-effective-choice/commit/80823d7f7342e4037462d83ac75901630777f763). The Lean 4.36.0 and Mathlib pins are unchanged. The old 56 declarations retain their receipts.
@@ -885,3 +972,14 @@ dependencies, one uses only **propext**, one only **Quot.sound**, two
 use both, and 23 also use **Classical.choice**. The last group includes
 both minimum theorems and the exact and unbounded gap results. The
 earlier receipts and toolchain pins are unchanged.
+
+### Authorized marking audit
+
+Starting from [#10 at d4d1cd4](https://github.com/larsbx/axiom-of-effective-choice/commit/d4d1cd45acab6fec851300ef5961ff5fe47a7e23),
+the [scheme audit](authorized-axiom-audit.txt) adds 22 entries and the
+[policy examples](authorized-examples-axiom-audit.txt) add nine.
+The total is **764 entries across 43 audits**. One addition uses no
+axioms, two use only **propext**, three use **propext** and **Quot.sound**,
+and 25 also use **Classical.choice**, including the decoder equivalence,
+the sharp thresholds and the unbounded overhead theorem. No earlier
+receipt or version pin changed.

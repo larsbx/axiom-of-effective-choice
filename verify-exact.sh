@@ -15,6 +15,8 @@ audit() {
 audit AEC axiom-audit.txt
 audit Quantitative quantitative-axiom-audit.txt
 audit EvidenceGap evidence-gap-axiom-audit.txt
+audit Authorized authorized-axiom-audit.txt
+audit AuthorizedExamples authorized-examples-axiom-audit.txt
 audit ComplexAEC complex-axiom-audit.txt
 audit ExactKernel kernel-axiom-audit.txt
 audit ExactAEC exact-axiom-audit.txt
