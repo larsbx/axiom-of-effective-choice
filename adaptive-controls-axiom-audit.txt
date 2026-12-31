@@ -1,0 +1,7 @@
+'AEC.RootCert.Adaptive.Tests.denominator_clear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Adaptive.Tests.no_degree_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Adaptive.Tests.too_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Adaptive.Tests.linear_relation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Adaptive.Tests.tiny_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Adaptive.Tests.widening' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Adaptive.Tests.valid_rational' depends on axioms: [propext, Classical.choice, Quot.sound]

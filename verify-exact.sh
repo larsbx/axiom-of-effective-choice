@@ -31,8 +31,15 @@ audit FastArithmetic fast-arithmetic-axiom-audit.txt
 audit FastProposal fast-proposal-axiom-audit.txt
 audit FastGenerate fast-generate-axiom-audit.txt
 audit FastControls fast-controls-axiom-audit.txt
+audit SpanSolve span-solve-axiom-audit.txt
+audit Relations relations-axiom-audit.txt
+audit RationalFactors rational-factors-axiom-audit.txt
+audit AdaptiveCover adaptive-cover-axiom-audit.txt
+audit AdaptiveGenerate adaptive-generate-axiom-audit.txt
+audit AdaptiveControls adaptive-controls-axiom-audit.txt
 lean -j 2 --run GeneralReplay.lean
 lean -j 2 --run FastBench.lean
+lean -j 2 --run AdaptiveBench.lean
 run_case() {
   local status="$1" expected="$2" result code=0
   shift 2

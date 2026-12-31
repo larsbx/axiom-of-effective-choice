@@ -230,7 +230,7 @@ The defaults allow dimension 12, shifts $0,1,-1,2,-2$, samples in $[-8,8]$ of ab
 
 [FastGenerate.lean](FastGenerate.lean) proves **generated_ok**, **generated_covers**, **select_sound** and **select_absent_iff**. The accelerated program and any #5 hint order agree on absence by **absence_agrees**. They can choose different roots. **select_natural** proves automorphism invariance for a fixed budget and rational input by transporting the returned expression. The search uses no ordering of complex roots.
 
-The bounded proposal routines are total Lean programs. The acceptance proofs rely on verified certificates. There is no claim that the elimination, gcd or splitting heuristics always find a cover. Completeness comes from the fallback, which can still be impractically expensive.
+The bounded proposal routines are total Lean programs. The acceptance proofs rely on verified certificates. There is no claim that the elimination, gcd or splitting heuristics always find a cover. For #6, completeness comes from the exhaustive fallback. The [adaptive generator](#how-can-we-avoid-enumerating-proofs) below proves termination independently.
 
 ### How did it compare with exhaustive generation?
 
@@ -262,6 +262,138 @@ lake env lean -j2 --run FastBench.lean --bench
 ~~~
 
 CI uses the same driver without **--bench**, with 32 prefix trials and a single timing per case. It also checks the 364 versus 365 trial boundary, forces a real fallback, rejects missing multipliers, checks repeated factors and exercises budget misses. Timings are observational and have no pass threshold.
+
+## How can we avoid enumerating proofs?
+
+Consider the seven distinct roots $X+2,\ldots,X+8$ over $X^2=2$. The target
+$\prod_{j=2}^8(Y-X-j)$ has rational algebra dimension 14. The default
+accelerator stops at 12. In round 2 the adaptive selector checks the
+coordinates $(2,1)$, divides the substituted target by $m$ and returns a
+local certificate. It needs no information about the other six roots.
+A negative answer requires a stronger argument.
+
+**Completeness theorem.** Let $m$ be a monic minimal polynomial of an
+algebraic marked element $z$, let $K=\mathbb Q(z)$, and put $d=\deg m$.
+For every finite rational coefficient code $F(X,Y)$,
+[Adaptive.generate](AdaptiveGenerate.lean) terminates with accepted
+evidence. **Adaptive.select** returns an expression for a root fixed by
+every automorphism fixing $z$, or returns **none** exactly when there is
+no such root. For $F(z,Y)\ne0$, **Adaptive.generateCover** terminates
+with a checked cover of all field roots. The zero polynomial explains
+the extra hypothesis. Every field element is then a root, so a finite
+list cannot cover them all. The selector can still return zero.
+
+The assumptions are **Valid low** for evidence and **NonzeroInput low p**
+for a cover. The proofs require no hints, successful factorization
+heuristic or guessed resource limit. For fixed input codes,
+**select_natural** transports the answer along every field automorphism
+of $\mathbb C$. The order of the search can affect which root is chosen.
+All computations use rational or integer data. The complex numbers in the
+proof specify the meaning of those data.
+
+### What grows on a miss?
+
+Round zero tries the #6 defaults. Later rounds admit the full input
+dimension, add rational shifts, increase the sampling radius and double
+the height and interpolation limits after their initial increase.
+The adaptive functions call only the bounded **Fast.evidence?** or
+**Fast.cover?**. A failed proposal leaves the arithmetic search available
+in that same round. The selector first checks for a local hit in the
+current coordinate grid. A miss from **round** or **coverRound** means
+unknown. Only a verified cover with an empty successful scan proves absence.
+
+The independent [arithmetic search](AdaptiveCover.lean) has two indices.
+In round $k$ it tries batches $i=0,\ldots,k$. Batch $i$ constructs a
+product of linear factors and exclusions. To prove that this product
+covers the roots, it solves for two polynomials $H,R$ in the identity
+
+$$
+L(X,Y)E(X,Y)=F(X,Y)H(X,Y)+m(X)R(X,Y).
+$$
+
+Each exponent in $H,R$ is bounded strictly by $k+3i$. Keeping $i$ fixed
+lets the solver try arbitrarily large quotient spaces for the **same**
+product. Growing the product and the quotient space together without
+revisiting old batches would leave a gap in the termination proof.
+
+### Why must a batch work?
+
+1. **Field roots have bounded coordinate length.** Reduce a polynomial
+   representing a field root modulo $m$. Its remainder has at most $d$
+   coefficients. Batch $i$ tries these coordinates with numerator magnitude
+   at most $i$ and positive denominator at most $i$. Every fixed tuple
+   appears from some batch onward. **eventually_hit** proves that monic
+   division then computes an accepted local certificate.
+2. **Every fixed shift eventually gives a relation.** For $T=Y+cX$,
+   [Relations.lean](Relations.lean) solves for a power of $T$ in the span
+   of lower powers and monomial multiples of $F,m$. A monic relation exists
+   by multiplying rational minimal polynomials of shifted roots with
+   multiplicities. That existence argument is proof-only. The executable
+   tries degrees through $i$ and finite sets of multiples. **relation_exists**
+   and **relation_spec** ensure eventual success and a nonzero relation
+   vanishing at every shifted root. The relation can change across batches.
+3. **Outside roots yield an exclusion.** For $w\notin K$ the primitive
+   shift theorem gives a rational $c$ with
+   $\deg_{\mathbb Q}(w+cz)>d$. Batch $i$ includes zero and shifts of
+   height at most $\lfloor i/4\rfloor$. Once the shift and a relation
+   are available, the minimal polynomial of $w+cz$ divides that relation.
+   [RationalFactors.lean](RationalFactors.lean) clears denominators and
+   interpolates on distinct integer nonroots. Gauss's lemma supplies an
+   integral divisor and a complementary factor. Both occur in the finite
+   grid. **factors_complete** proves recovery of the normalized factor
+   and a passing Kronecker witness even for a reducible relation.
+4. **Multiplicity and both quotients are covered.** **eventually_factor**
+   gives eventual divisibility by each irreducible factor of $F(z,Y)$.
+   **eventually_divides** uses $i$ copies of a batch to accommodate repeated
+   factors. Fix a sufficiently large batch. Divisibility in $K[Y]$ lifts
+   to the displayed identity. In [SpanSolve.lean](SpanSolve.lean),
+   **eventually_mem** puts its finite multipliers in the column span for
+   every sufficiently large bound. **solve_zero** and **solve_keeps**
+   justify elimination and the accompanying row operations that recover
+   $H,R$. The original **verifyGeneral** checks the entire result.
+
+Thus **arithmetic_complete** works even if every speculative proposal
+fails. **first** uses the least successful round as a decreasing proof
+measure and returns the computed evidence directly. The executable never
+decodes arbitrary proof objects. It still searches finite grids of field
+values, shifts and integer divisor values. These grids can grow rapidly,
+especially for large field degrees or many signed divisors. The theorem
+gives eventual success without a practical worst-case time or memory bound.
+
+### How hard were the new tests?
+
+[AdaptiveBench.lean](AdaptiveBench.lean) checks that the #6 default
+proposal misses each of the first nine cases and that no earlier adaptive
+round succeeds. The [recorded run](adaptive-benchmark.csv) uses Lean
+4.36.0 under **lean --run** on a shared Linux x86-64 AMD EPYC 9V74 host.
+Values are medians of five alternating-order runs in milliseconds. The
+timer includes generation and its internal checks. Startup, preflight
+and the separate check of the returned evidence and verdict are excluded.
+Unless indicated otherwise $X^2=2$.
+
+| Target | Answer | First round and route | Adaptive ms | First 8,192 #5 trials ms |
+|---|---|---|---:|---:|
+| $(Y-X-2)^8$ | Found | 1, widened | 7.61 | 150.59 |
+| $(Y^2-3)^4$ | Absent | 1, widened | 89.87 | 150.64 |
+| $(Y-X-2)^5(Y^2-3)$ | Found | 1, widened | 43.13 | 141.07 |
+| $(XY+X-1)^7$ | Found | 1, widened | 9.14 | 146.37 |
+| $(Y-X-2)^5$ with $X^3=2$ | Found | 1, widened | 3.41 | 127.65 |
+| $(Y^2-X)^5$ | Absent | 1, widened | 92.33 | 165.04 |
+| $(Y^3-X)^3$ | Absent | 1, widened | 1,116.51 | 160.46 |
+| $\prod_{j=2}^8(Y-X-j)$ | Found | 2, coordinates | 96.98 | 140.95 |
+| $Y^2-311$ | Absent | 3, widened | 112.53 | 99.30 |
+
+All nine exhaustive prefixes ended without evidence. These measurements
+give no completion times or speedup ratios for #5. Two adaptive runs took
+longer than that prefix. The slowest case required a repeated degree-six
+exclusion. The distinct-root case returned a local hit after the widened
+proposal also missed.
+
+Two additional rows time **arithmetic** directly with the accelerator
+bypassed. It covered $Y^2-2$ over $\mathbb Q(\sqrt2)$ at stage 1 in
+2.25 ms and excluded $Y^2+1$ over $\mathbb Q$ with $m=X$ at stage 2 in
+46.51 ms. The driver rejects a deleted multiplier for both covers.
+CI runs one repetition with 32 baseline trials and no timing threshold.
 
 ## What the audit shows
 
@@ -305,3 +437,25 @@ Of the 90 additions, seven use no axioms, one uses only **propext**, three use *
 Starting from [#5 at 80375ea](https://github.com/larsbx/axiom-of-effective-choice/commit/80375eaca481171f8005895b4d60ae6db3dbc2c8), four audits add 72 entries for a total of **381**. The [arithmetic](fast-arithmetic-axiom-audit.txt) and [proposal](fast-proposal-axiom-audit.txt) receipts each add 17. The [generation proofs](fast-generate-axiom-audit.txt) add 25 and the [controls](fast-controls-axiom-audit.txt) add 13.
 
 Five additions use no axioms, one uses only **propext**, two use **propext** and **Quot.sound**, and 64 use those two plus **Classical.choice**. The original 309 receipts and toolchain pins are unchanged. [FastControls.lean](FastControls.lean) checks concrete examples by kernel reduction and proves the fallback equation for a cutoff. The IO benchmark and its clock are outside the axiom count.
+
+### Adaptive search audit
+
+Starting from [#6 at a8cf24b](https://github.com/larsbx/axiom-of-effective-choice/commit/a8cf24bc36735295706b66a8959bf1a943f311e7),
+six additional receipts bring the total to **496 declarations** across
+25 audits. The preceding 381 entries and both pins are unchanged.
+
+| Receipt | Entries | Checked scope |
+|---|---:|---|
+| [Span solver](span-solve-axiom-audit.txt) | 40 | Exact elimination, lifting and reconstruction of the two multipliers |
+| [Relations](relations-axiom-audit.txt) | 9 | Eventual existence and validity of the computed annihilator |
+| [Rational factors](rational-factors-axiom-audit.txt) | 21 | Denominators, nonroot nodes, interpolation, normalization and exclusions |
+| [Adaptive covers](adaptive-cover-axiom-audit.txt) | 21 | Field and outside roots, multiplicity and the two-index schedule |
+| [Adaptive generation](adaptive-generate-axiom-audit.txt) | 17 | Termination, acceptance, coverage, fixed roots, absence and transport |
+| [Controls](adaptive-controls-axiom-audit.txt) | 7 | Concrete kernel reductions and validity of the rational presentation |
+
+Of the 115 additions, six use no axioms, one uses **propext** alone,
+seven use **propext** and **Quot.sound**, and 101 use those two plus
+**Classical.choice**. The classical dependencies include existence proofs.
+The executable receives erased validity proofs. No new axiom, admitted
+proof or native decision oracle appears. The benchmark driver, elapsed
+times and observations about particular runs are outside this count.

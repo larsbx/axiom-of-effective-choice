@@ -121,6 +121,29 @@ See the [algorithm, proof boundaries and benchmark](DISTILLATION.md#how-can-we-f
 and the [recorded medians](fast-benchmark.csv). A capped baseline reports only
 the elapsed time for the first 8,192 trials.
 
+### Adaptive generation without exhaustive proof search
+
+Use [AdaptiveGenerate.lean](AdaptiveGenerate.lean) for an unhinted total search.
+It widens the fast proposal limits, checks bounded field coordinates and
+constructs full covers by rational elimination and interpolation. The proof
+of termination works even if every fast proposal misses.
+
+| Entry point in `AEC.RootCert.Adaptive` | Assumption | Result |
+|---|---|---|
+| `generate low p h` | `Valid low` | Checked evidence, including for the zero target |
+| `select low p h` | `Valid low` | A fixed root expression or certified absence |
+| `generateCover low p h` | `NonzeroInput low p` | A checked cover of every field root |
+| `round low p k`, `coverRound low p k` | None | One round only. A miss is inconclusive |
+
+```bash
+lake build AdaptiveControls
+lake env lean -j2 --run AdaptiveBench.lean --bench
+```
+
+See the [completeness argument](DISTILLATION.md#how-can-we-avoid-enumerating-proofs)
+and [stress measurements](adaptive-benchmark.csv). The arithmetic search can
+still be costly in field degree, coefficient height and interpolation grid size.
+
 ### Reproduce the audits
 
 Run from the repository root in Bash with the pinned toolchain.
@@ -135,7 +158,8 @@ The original exact-root extension covers 83 project declarations and five standa
 library probes. Separate fixtures cover the polynomial coverage extension. The older 41 core and 15 complex receipts are unchanged.
 See the [audit table](DISTILLATION.md#what-the-audit-shows) for the dependency breakdown.
 
-The 19 receipts cover 381 declarations, including 72 for the accelerator. The 75 coverage entries
+The 25 receipts cover 496 declarations, including 72 for the accelerator and
+115 for the adaptive generator. The 75 coverage entries
 include 14 generated verdicts, 12 successful coverage checks and 14 controls.
 Use `python check_coverage.py` for an additional exact-arithmetic cross-check
 on 50 targets. This optional check has no role in the Lean proof.

@@ -1,0 +1,12 @@
+case,verdict,round,route,adaptive_ns,baseline,trials,baseline_ns
+repeated-linear,found,1,widened,7606577,capped,8192,150588004
+repeated-shift,absent,1,widened,89870970,capped,8192,150637127
+mixed,found,1,widened,43133007,capped,8192,141073544
+nonmonic,found,1,widened,9144836,capped,8192,146373641
+cubic-base,found,1,widened,3408176,capped,8192,127653473
+fourth-powers,absent,1,widened,92326812,capped,8192,165042771
+sixth-powers,absent,1,widened,1116512900,capped,8192,160459631
+distinct,found,2,coordinates,96979273,capped,8192,140949498
+height-311,absent,3,widened,112531956,capped,8192,99297493
+direct-split,found,1,arithmetic,2253773,unmeasured,,
+direct-outside,absent,2,arithmetic,46514243,unmeasured,,
