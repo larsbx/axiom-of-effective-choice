@@ -1,0 +1,25 @@
+'AEC.Supplier.Header' does not depend on any axioms
+'AEC.Supplier.Grant' does not depend on any axioms
+'AEC.Supplier.Snapshot' does not depend on any axioms
+'AEC.Supplier.Authority' does not depend on any axioms
+'AEC.Supplier.check' depends on axioms: [propext]
+'AEC.Supplier.check_iff' depends on axioms: [propext]
+'AEC.Supplier.revoke' depends on axioms: [propext]
+'AEC.Supplier.Catalog' does not depend on any axioms
+'AEC.Supplier.Result' does not depend on any axioms
+'AEC.Supplier.dispatch' depends on axioms: [propext, Quot.sound]
+'AEC.Supplier.denied_iff' depends on axioms: [propext, Quot.sound]
+'AEC.Supplier.selected_iff' depends on axioms: [propext, Quot.sound]
+'AEC.Supplier.complete' depends on axioms: [propext, Quot.sound]
+'AEC.Supplier.equivariant' depends on axioms: [propext, Quot.sound]
+'AEC.Supplier.blocked_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Supplier.blocked_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Supplier.revoked_denied' depends on axioms: [propext, Quot.sound]
+'AEC.Supplier.policy' does not depend on any axioms
+'AEC.Supplier.card_marks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Supplier.ready' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Supplier.ready_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Supplier.plan' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Supplier.plan_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Supplier.plan_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Supplier.certified_sound' depends on axioms: [propext, Quot.sound]

@@ -1,5 +1,5 @@
 name = "aec"
-defaultTargets = ["AEC", "Quantitative", "EvidenceGap", "Authorized", "AuthorizedExamples", "ComplexAEC", "ExactKernel", "ExactAEC", "ExactComplex", "RootCertificates", "CoverageKernel", "Coverage", "CoverageFixtures", "CoverageControls", "Kronecker", "PrimitiveShift", "GeneralCover", "Generate", "GeneralControls", "FastArithmetic", "FastProposal", "FastGenerate", "FastControls", "SpanSolve", "Relations", "RationalFactors", "AdaptiveCover", "AdaptiveGenerate", "AdaptiveControls", "Radix", "Separate", "Recover", "GridFree", "Direct", "Work", "RadixControls", "BitRoot", "BitFraction", "BitGenerate", "BitCost", "BitSound", "BitSelect", "BitControls"]
+defaultTargets = ["AEC", "Quantitative", "EvidenceGap", "Authorized", "AuthorizedExamples", "FiniteDecoder", "Supplier", "SupplierControls", "ComplexAEC", "ExactKernel", "ExactAEC", "ExactComplex", "RootCertificates", "CoverageKernel", "Coverage", "CoverageFixtures", "CoverageControls", "Kronecker", "PrimitiveShift", "GeneralCover", "Generate", "GeneralControls", "FastArithmetic", "FastProposal", "FastGenerate", "FastControls", "SpanSolve", "Relations", "RationalFactors", "AdaptiveCover", "AdaptiveGenerate", "AdaptiveControls", "Radix", "Separate", "Recover", "GridFree", "Direct", "Work", "RadixControls", "BitRoot", "BitFraction", "BitGenerate", "BitCost", "BitSound", "BitSelect", "BitControls"]
 
 [[require]]
 name = "mathlib"
@@ -20,6 +20,15 @@ name = "Authorized"
 
 [[lean_lib]]
 name = "AuthorizedExamples"
+
+[[lean_lib]]
+name = "FiniteDecoder"
+
+[[lean_lib]]
+name = "Supplier"
+
+[[lean_lib]]
+name = "SupplierControls"
 
 [[lean_lib]]
 name = "ComplexAEC"

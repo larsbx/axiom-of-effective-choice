@@ -17,6 +17,10 @@ audit Quantitative quantitative-axiom-audit.txt
 audit EvidenceGap evidence-gap-axiom-audit.txt
 audit Authorized authorized-axiom-audit.txt
 audit AuthorizedExamples authorized-examples-axiom-audit.txt
+audit FiniteDecoder finite-decoder-axiom-audit.txt
+audit Supplier supplier-axiom-audit.txt
+audit SupplierControls supplier-controls-axiom-audit.txt
+lean -j 2 --run SupplierReplay.lean
 audit ComplexAEC complex-axiom-audit.txt
 audit ExactKernel kernel-axiom-audit.txt
 audit ExactAEC exact-axiom-audit.txt
