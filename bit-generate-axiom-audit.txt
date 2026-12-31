@@ -1,0 +1,21 @@
+'AEC.RootCert.Bit.pairPower' depends on axioms: [propext, Quot.sound]
+'AEC.RootCert.Bit.pair_val' depends on axioms: [propext, Quot.sound]
+'AEC.RootCert.Bit.testNorm' depends on axioms: [propext, Quot.sound]
+'AEC.RootCert.Bit.testNorm_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Bit.Shape' does not depend on any axioms
+'AEC.RootCert.Bit.mono' depends on axioms: [propext, Quot.sound]
+'AEC.RootCert.Bit.target' depends on axioms: [propext, Quot.sound]
+'AEC.RootCert.Bit.signed' depends on axioms: [propext, Quot.sound]
+'AEC.RootCert.Bit.normValue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Bit.Witness' does not depend on any axioms
+'AEC.RootCert.Bit.decode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Bit.Verdict' does not depend on any axioms
+'AEC.RootCert.Bit.propose' depends on axioms: [propext, Quot.sound]
+'AEC.RootCert.Bit.propose_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Bit.propose_none' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Bit.generate' depends on axioms: [propext, Quot.sound]
+'AEC.RootCert.Bit.found_iff' depends on axioms: [propext, Quot.sound]
+'AEC.RootCert.Bit.absent_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Bit.descend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.RootCert.Bit.Regular' depends on axioms: [propext, Quot.sound]
+'AEC.RootCert.Bit.regular_decides' depends on axioms: [propext, Classical.choice, Quot.sound]

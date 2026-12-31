@@ -44,10 +44,18 @@ audit GridFree radix-grid-free-axiom-audit.txt
 audit Direct radix-direct-axiom-audit.txt
 audit Work radix-work-axiom-audit.txt
 audit RadixControls radix-controls-axiom-audit.txt
+audit BitRoot bit-root-axiom-audit.txt
+audit BitFraction bit-fraction-axiom-audit.txt
+audit BitGenerate bit-generate-axiom-audit.txt
+audit BitCost bit-cost-axiom-audit.txt
+audit BitSound bit-sound-axiom-audit.txt
+audit BitSelect bit-select-axiom-audit.txt
+audit BitControls bit-controls-axiom-audit.txt
 lean -j 2 --run GeneralReplay.lean
 lean -j 2 --run FastBench.lean
 lean -j 2 --run AdaptiveBench.lean
 lean -j 2 --run RadixBench.lean
+lean -j 2 --run BitBench.lean
 run_case() {
   local status="$1" expected="$2" result code=0
   shift 2

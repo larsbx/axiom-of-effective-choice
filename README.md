@@ -169,6 +169,30 @@ lake env lean -j2 --run RadixBench.lean --bench
 scalar scans and elimination projections. A single integer sample can still
 be large. There is no polynomial bit-time guarantee.
 
+### Polynomial bit bound for a family of radicals
+
+[BitSelect.lean](BitSelect.lean) adds a bounded generator for dense
+$Y^n-aX^k$ and a total selector for arbitrary equations.
+
+- `AEC.RootCert.Bit.bounded low p` returns `.found w`, `.absent` or
+  `.unknown`. Use `Bit.decode w` to obtain the existing polynomial certificate.
+  A failed rational norm test certifies absence for the given presentation.
+- `Bit.certified_bound` proves a decisive answer within an explicit
+  degree-nine bit-cost polynomial on `Supported` inputs. In particular,
+  $n\mid k$, $\gcd(n,\deg m)=1$ and either $k=0$ or $m(0)\ne0$ suffice.
+  The bound counts generation of the raw witness in the stated model.
+- `Bit.select low p h` retains the general guarantee on a valid presentation
+  and delegates **unknown** to #8. Polynomial bit complexity for the
+  unrestricted selector remains open.
+
+See the [cost model and completeness proof](DISTILLATION.md#when-is-the-cost-polynomial-in-the-original-input)
+and [paired measurements](bit-benchmark.csv).
+
+```bash
+lake build BitControls
+lake env lean -j2 --run BitBench.lean --bench
+```
+
 ### Reproduce the audits
 
 Run from the repository root in Bash with the pinned toolchain.
@@ -183,8 +207,9 @@ The original exact-root extension covers 83 project declarations and five standa
 library probes. Separate fixtures cover the polynomial coverage extension. The older 41 core and 15 complex receipts are unchanged.
 See the [audit table](DISTILLATION.md#what-the-audit-shows) for the dependency breakdown.
 
-The 32 receipts cover 572 declarations, including 72 for the accelerator,
-115 for the adaptive generator and 76 for single-evaluation recovery. The 75 coverage entries
+The 39 receipts cover 697 entries, including 72 for the accelerator,
+115 for the adaptive generator, 76 for single-evaluation recovery and 125
+for the bit-bounded generator. The 75 coverage entries
 include 14 generated verdicts, 12 successful coverage checks and 14 controls.
 Use `python check_coverage.py` for an additional exact-arithmetic cross-check
 on 50 targets. This optional check has no role in the Lean proof.

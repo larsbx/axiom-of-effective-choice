@@ -551,6 +551,150 @@ menu for $Y^2+1$ over $\mathbb Q$ with $m=X$ in 20.388 ms. These test the
 complete branch on small inputs. The standard CI replay runs the driver
 once without timing thresholds.
 
+## When is the cost polynomial in the original input?
+
+For the marked element $z$ with $z^2=2$, consider $Y^{96}-X$.
+An invariant root $w$ would belong to $K=\mathbb Q(z)$. Its field norm
+would satisfy $N(w)^{96}=-2$, which is impossible in $\mathbb Q$.
+This argument avoids constructing a degree-192 annihilator or looking for
+its factors. It needs just one coefficient of the minimal polynomial.
+
+[BitSelect.lean](BitSelect.lean) gives two interfaces.
+
+- **Bit.bounded** reads the original dense lists. It returns a root witness,
+  a certified exclusion, or **unknown**. Every run has a polynomial bound
+  in the bit model below. **certified_bound** proves a decisive answer on
+  the supported family, including both successful and unsuccessful searches.
+- **Bit.select** calls **Radix.select** only on **unknown**. It terminates
+  on every valid input. **select_sound**, **select_absent_iff** and
+  **select_natural** prove correctness and transport under every field
+  automorphism of $\mathbb C$. The fallback still has the cost limitation of #8.
+
+### Which inputs are decided?
+
+Write $m$ for the supplied monic minimal polynomial, $d=\deg m$,
+$M=(-1)^d m(0)$ and $F=Y^n-aX^k$ with $a\in\mathbb Q$, $n\ge1$, $k\ge0$.
+The parser requires the exact dense form with constant row $-aX^k$,
+$n-1$ empty rows and final row $[1]$. It reconstructs the target and
+compares every row. A different encoding can cause **unknown**.
+
+1. If $n\mid k$ and $r^n=a$ in $\mathbb Q$, return $rX^{k/n}$. Substitution
+   gives zero already in $\mathbb Q[X]$, so the quotient in the old
+   certificate format is the zero polynomial. **witness_check** proves that
+   the decoded witness passes **check**.
+2. Otherwise test whether $a^d M^k$ has a rational $n$th root. Failure proves
+   absence. Indeed $F(z,Y)$ is monic of positive degree, so any fixed root
+   belongs to $K$ by **fixed_mem**. Taking norms in $w^n=az^k$ gives
+   $N(w)^n=a^d M^k$. [BitSound.lean](BitSound.lean) derives $N(z)=M$ from
+   the power basis and the supplied minimal polynomial. The negative
+   certificate is this theorem applied to the computation. Retain the input
+   for replay.
+3. If both tests are inconclusive, return **unknown**. For example, the
+   norm test passes for $Y^2-X$ at $z=3+2\sqrt2$ and for $Y^2-3$ at
+   $z=\sqrt2$. The first has the fixed root $(z-1)/2$. The second has no
+   fixed root by **sqrt_three_exclusion**. A norm test alone cannot distinguish them.
+
+The sufficient family **Regular** is given entirely by
+$n\mid k$, $\gcd(d,n)=1$ and either $k=0$ or $M\ne0$.
+It includes every rational radical $Y^n-a$ in an extension of coprime
+degree, with unbounded degree, exponent and coefficient height. To see
+why the tests suffice, let $k=nj$. If $q^n=a^d M^k$, then
+$y=q/M^j$ satisfies $y^n=a^d$. For $a\ne0$, choose integers $u,v$
+with $du+nv=1$. Then $(y^u a^v)^n=a$. Zero is handled directly.
+This proves that a successful norm test forces the first test to have
+succeeded. The executable never needs to compute Bézout coefficients.
+[BitGenerate.lean](BitGenerate.lean) proves this implication as
+**regular_decides**. **Supported** also includes direct witnesses and
+failed norm tests outside this family. **no_fallback** proves that these
+inputs bypass the general search.
+
+### What does the polynomial charge?
+
+[BitCost.lean](BitCost.lean) defines $L$ by **inputBits low p**. Use a bit
+per cons or nil, and a sign plus binary magnitude for each integer component
+of each rational. A component of width $b$ carries $b+1$ additional bits
+for a unary length prefix and stop marker. The implicit leading one of
+$m$ costs nothing. **input_bounds** derives all index and component bounds
+from these two lists. In particular a sparse binary encoding of $n,k$
+would change the claim. Neither a successful stage nor a supplied
+annihilator appears in $L$.
+
+- [BitRoot.lean](BitRoot.lean) charges a signed product of widths $b,c$
+  by $8(b+c+2)^2$ schoolbook bit units. **power_cost** counts each
+  multiplication on its actual operands. The trial walk charges each
+  mask, addition, comparison and branch by a quadratic allowance in the
+  trial, input and product widths. The final equality is charged separately.
+  Powers are computed by repeated multiplication.
+- For a $B$-bit magnitude the walk tries $J=\lfloor B/n\rfloor+1$ bits.
+  At each step the lower endpoint has power at most the input and the
+  upper endpoint has strictly larger power. The last interval has length
+  one. **steps_bounds** gives $Jn\le B+n$, controlling the products
+  even for unsuccessful trials. The sign is restored and equality checked.
+- [BitFraction.lean](BitFraction.lean) handles an unreduced $U/V$ with
+  $V\ne0$ by testing the integer $UV^{n-1}$. A rational whose $n$th
+  power is integral has denominator one by **integral_power**. Thus the
+  test is exact and the integer answer $y$ represents $y/V$. This also
+  handles cancellation in the norm without a rational gcd in the search.
+- Before scaling, each norm component has width at most $2(L^2+2)$.
+  Scaling a fraction with components of width at most $W$ gives width
+  at most $W+LW+2$. **output_size** separately bounds the raw numerator
+  by $L^2+L+2$ bits, the denominator by $L$ bits and the output exponent by $L$.
+
+**input_polynomial** bounds the metered computation. **run_erased** proves
+the same verdict and witness with counters disabled. **budget_expanded**
+checks the following upper bound by polynomial identity in Lean.
+
+$$
+\begin{aligned}
+P(L)={}&1248L^9+3936L^8+13128L^7+35552L^6+63688L^5\\
+       &+114280L^4+160778L^3+162411L^2+157861L+93458.
+\end{aligned}
+$$
+
+The model assigns $128(L+1)^3$ units for list processing, sign and index
+operations including division with remainder, and copying the raw result.
+This is a fixed charge in the model. The proof does not derive the charge
+from compiled instructions. It excludes validating the minimal polynomial,
+counter instrumentation, conversion of the raw result to normalized Lean
+rationals in **decode**, independent checker replay and fallback. The proof
+assumes a valid presentation for semantic correctness. The cost inequality
+itself holds for every pair of lists, including parse failures.
+
+**Open problem.** A complete polynomial bit bound for arbitrary $F$ would
+need to handle cases where norms lose information and no monomial witness
+exists. In the general route, controlling coefficient growth and replacing
+the scalar divisor scan with a certified polynomial-time factor algorithm
+remain open. The bound here covers one selected witness or an exclusion.
+It makes no claim about generating full covers.
+
+### How did it perform?
+
+[BitBench.lean](BitBench.lean) timed the complete **Bit.select** call,
+including decoding, on Lean 4.36.0 with two threads on a Debian 13 x86-64
+workspace (AMD EPYC 9V74). [The CSV](bit-benchmark.csv) records five-run
+medians in nanoseconds. The paired runs alternate order and require
+successful **Radix.direct** preflight. Every case requires a decisive
+bounded answer before timing. Preflight, input construction, compilation
+and independent checking of each returned root are outside the timer.
+Timings are observations on these cases. CI runs one repetition without
+a speed threshold.
+
+Use $X^2=2$ except in the last row, $A=2^{127}+1$ and
+$Q=-(2^{89}+3)/(2^{61}+1)$.
+
+| Equation | Bits | Answer | Bit ms | #8 ms |
+|---|---:|---|---:|---:|
+| $Y^{32}=X$ | 121 | Absent | 0.114 | 24.515 |
+| $Y^{64}=X$ | 185 | Absent | 0.189 | 85.363 |
+| $Y^{96}=X$ | 249 | Absent | 0.261 | 175.953 |
+| $Y^{512}=X$ | 1081 | Absent | 1.050 | Unmeasured |
+| $Y^{127}=1$ | 302 | Found | 0.144 | 0.833 |
+| $Y^9=Q^9$ | 2766 | Found | 5.200 | Unmeasured |
+| $Y^9=A^9$ | 2352 | Found | 0.872 | Unmeasured |
+| $Y^9=A^9+1$ | 2352 | Absent | 2.684 | Unmeasured |
+| $Y^{11}=(-3/5)^{11}X^{77}$ | 847 | Found | 0.194 | Unmeasured |
+| $Y^{128}=3$ over $X^3=2$ | 315 | Absent | 0.266 | Unmeasured |
+
 ## What the audit shows
 
 The original executable fragment started from [#3 at 80823d7](https://github.com/larsbx/axiom-of-effective-choice/commit/80823d7f7342e4037462d83ac75901630777f763). The Lean 4.36.0 and Mathlib pins are unchanged. The old 56 declarations retain their receipts.
@@ -638,3 +782,25 @@ measure bound. The executable evaluates integer and rational expressions.
 The earlier 496 entries and dependency pins are unchanged. No new axiom,
 admitted proof or native decision oracle appears. IO and benchmark timings
 are outside the formal cost model.
+
+### Input bit-cost audit
+
+Starting from [#8 at 6ed9d1a](https://github.com/larsbx/axiom-of-effective-choice/commit/6ed9d1a34ad319f1ff6894f976ce8db362328a2e),
+seven new receipts add **125 entries**, bringing the total to **697 across 39 audits**.
+
+| Receipt | Entries | Checked scope |
+|---|---:|---|
+| [Integer roots](bit-root-axiom-audit.txt) | 27 | Widths, search interval, signs, exactness and metered products |
+| [Fractions](bit-fraction-axiom-audit.txt) | 13 | Integrality, scaling, correctness, width and cost |
+| [Generation](bit-generate-axiom-audit.txt) | 21 | Proposals, norm test, Bézout descent and sufficient conditions |
+| [Bit costs](bit-cost-axiom-audit.txt) | 31 | Dense parser, original input size, polynomial identity, output bound and instrumentation erasure |
+| [Soundness](bit-sound-axiom-audit.txt) | 10 | Substitution, fixed-field membership and norm obstruction |
+| [Selection](bit-select-axiom-audit.txt) | 12 | No fallback on supported inputs, absence, transport and the joint bound |
+| [Controls](bit-controls-axiom-audit.txt) | 11 | Signed and zero inputs, altered equation and witness, exclusions, inconclusive cases and fallback |
+
+Five additions use no axioms, 11 use only **propext**, 48 use **propext**
+and **Quot.sound**, and 61 also use **Classical.choice**. In particular,
+**bounded** has the two-axiom receipt and **certified_bound** has all three.
+No new axioms, admissions or native decision oracles appear. The 572 earlier
+entries and version pins are unchanged. The clock, IO driver and timings
+are outside the audit.
