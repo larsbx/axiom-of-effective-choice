@@ -74,9 +74,10 @@ theorem common {c : ℚ} (hz : IsAlgebraic ℚ z)
   have incl : GeneratedField z ≤ GeneratedField t := IntermediateField.adjoin_simple_le_iff.mpr mz
   have := IntermediateField.adjoin.finiteDimensional ht.isIntegral
   have hdeg : (minpoly ℚ z).natDegree ≤ (minpoly ℚ t).natDegree := by
-    have h := IntermediateField.finrank_le_of_le incl
+    have h := IntermediateField.finrank_dvd_of_le_right incl
     unfold GeneratedField at h
-    rwa [IntermediateField.adjoin.finrank hz.isIntegral,IntermediateField.adjoin.finrank ht.isIntegral] at h
+    rw [IntermediateField.adjoin.finrank hz.isIntegral,IntermediateField.adjoin.finrank ht.isIntegral] at h
+    exact Nat.le_of_dvd (minpoly.natDegree_pos ht.isIntegral) h
   have small : B.natDegree ≤ (minpoly ℚ z).natDegree := by
     rwa [← hm,monicCode,(monic_list _).2]
   have dvd : minpoly ℚ t ∣ B := minpoly.dvd ℚ t hb
@@ -91,6 +92,7 @@ theorem common {c : ℚ} (hz : IsAlgebraic ℚ z)
   obtain ⟨r,hr⟩ := represent hz mem
   rw [← ew,← hr,val_map,ez]
 
+set_option maxHeartbeats 800000 in
 theorem shift_simple {c : ℚ} {u : Code} (hi : Irreducible (ofCoeffList u))
     {w : ℂ} (hw : aeval w (equation z (shiftBy c u)) = 0) :
     aeval w (derivative (equation z (shiftBy c u))) ≠ 0 := by
@@ -100,12 +102,14 @@ theorem shift_simple {c : ℚ} {u : Code} (hi : Irreducible (ofCoeffList u))
     apply equation_ext
     intro y
     rw [← ev_spec,shiftBy_spec,aeval_comp]
-    simp [g,a,coeffAt,val,ofCoeffList_cons,aeval_map_algebraMap,Algebra.smul_def]
+    simp [g,a,coeffAt,val,ofCoeffList_cons,aeval_map_algebraMap]
   rw [eq,aeval_comp] at hw
   rw [eq,derivative_comp]
-  simp only [derivative_add,derivative_X,derivative_C,add_zero,mul_one,aeval_comp]
-  exact hi.separable.map.aeval_derivative_ne_zero hw
+  simp only [derivative_add,derivative_X,derivative_C,add_zero,one_mul,aeval_comp]
+  have h : g.Separable := hi.separable.map
+  exact h.aeval_derivative_ne_zero hw
 
+set_option maxHeartbeats 800000 in
 theorem linear_span {c : ℚ} (hz : IsAlgebraic ℚ z)
     (hm : ofCoeffList (monicCode low) = minpoly ℚ z) (sep : Separates z p c)
     {u : Code} (nb : ofCoeffList u ≠ 0) (le : (ofCoeffList u).natDegree ≤ low.length) :
@@ -120,7 +124,7 @@ theorem linear_span {c : ℚ} (hz : IsAlgebraic ℚ z)
     rw [e,map_zero,zero_add]
     change X = f*(a*X) + g*(b*X)
     linear_combination -X*h
-  rw [isCoprime_iff_aeval_ne_zero_of_isAlgClosed ℂ] at cop
+  rw [isCoprime_iff_aeval_ne_zero_of_isAlgClosed (GeneratedField z) ℂ] at cop
   push Not at cop
   obtain ⟨w,hw,ew⟩ := cop
   have e (y : ℂ) : aeval y g = aeval (y+c*z) (ofCoeffList u) := by
@@ -136,7 +140,7 @@ theorem linear_span {c : ℚ} (hz : IsAlgebraic ℚ z)
     exact (show aeval (val z r) g = 0 by rw [hr]; exact ew)
   obtain ⟨q,hq⟩ := dv
   have cop' : IsCoprime f q := by
-    rw [isCoprime_iff_aeval_ne_zero_of_isAlgClosed ℂ]
+    rw [isCoprime_iff_aeval_ne_zero_of_isAlgClosed (GeneratedField z) ℂ]
     intro y
     by_contra! h
     have hy := unique y h.1 (by rw [← e,hq,map_mul,h.2,mul_zero])

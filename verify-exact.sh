@@ -41,11 +41,11 @@ audit AdaptiveControls adaptive-controls-axiom-audit.txt
 {
   echo 'import AdaptiveControls'
   echo 'import Mathlib.Analysis.Polynomial.MahlerMeasure'
-  for mod in Radix Separate Recover GridFree Direct Work; do
+  for mod in Radix Separate Recover GridFree Direct Work RadixControls RadixBench; do
     sed '/^import /d' "$mod.lean"
   done
 } > "$tmp/Chain.lean"
-lean -j 2 "$tmp/Chain.lean"
+lean -j 2 --run "$tmp/Chain.lean" --bench
 lean -j 2 --run GeneralReplay.lean
 lean -j 2 --run FastBench.lean
 lean -j 2 --run AdaptiveBench.lean

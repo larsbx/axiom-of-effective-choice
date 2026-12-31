@@ -48,7 +48,9 @@ theorem eventually_reduced (hz : IsAlgebraic ℚ z)
     rw [aeval_X,map_add,map_add,aeval_C,map_mul,map_mul] at h
     rw [← ev_spec,ev_add,eneg,ev_scale,ev_add,ev_mul,ev_spec z y g,ev_spec z y v,map_mul]
     simp [variableRow,ev,val,ofCoeffList_cons]
-    change y + -1 * (val z r + _) = _
+    change y = (val z r + aeval y (equation z p) * aeval y a) +
+      aeval y (equation z g) * aeval y (equation z v) at h
+    unfold val at h
     linear_combination h
   obtain ⟨N,hN⟩ := eventually_mem hz hm dvd
   refine ⟨max N (max (frame (raw v)) ((ofCoeffList r).natDegree+1)),fun n hn => ?_⟩
@@ -79,8 +81,8 @@ theorem solution_eq {g : Equation} {n : ℕ} {w : ℂ}
   let P := fun (x : Row) (d : ℚ) => ev z w x.v = (d : ℂ)*w + val z x.b
   have add : ∀ x y a d, P x d → P y 0 → P (axpy a x y) d := by
     intro x y a d hx hy
-    simp only [P,axpy,ev_add,ev_scale,plus,ofCoeffList_zipWithAll_add,times_spec] at *
-    simp [val,ofCoeffList_cons,hx,hy]
+    simp only [P,axpy,ev_add,ev_scale,plus] at *
+    simp [val,ofCoeffList_cons,hx,hy,times_spec]
     ring
   have cols : ∀ x ∈ matrix low p g n, P x 0 := by
     intro b hb

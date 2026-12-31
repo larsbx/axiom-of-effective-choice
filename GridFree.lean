@@ -7,12 +7,16 @@ variable {z : ℂ} {low : Code} {p : Equation}
 def systems (low : Code) (p : Equation) (c : ℚ) (b : Code) (n : ℕ) : List Row :=
   (pool low.length (clear b)).map fun u => reduce low p (shiftBy c u) n
 
-def test (low : Code) (p : Equation) (n : ℕ) (s : ℕ × ℕ) : Option (List ProofCode) := do
-  let b ← relation low p s.1 s.2
-  guard ((sample (clear b)).natAbs.sqrt ≤ n^4)
-  let rows := systems low p s.2 b n
-  guard (rows.all fun r => same r.v [])
-  return (rows.map fun r => Fast.localProof low p (solution r)).filter (check (monicCode low) p)
+def test (low : Code) (p : Equation) (n : ℕ) (s : ℕ × ℕ) : Option (List ProofCode) :=
+  match relation low p s.1 s.2 with
+  | none => none
+  | some b =>
+    if (sample (clear b)).natAbs.sqrt ≤ n^4 then
+      let rows := systems low p s.2 b n
+      if rows.all (fun r => same r.v []) then
+        some ((rows.map fun r => Fast.localProof low p (solution r)).filter (check (monicCode low) p))
+      else none
+    else none
 
 def jobs (n : ℕ) := (List.range (n+1)).product (List.range (n+1))
 
@@ -46,12 +50,13 @@ theorem test_covers (hz : IsAlgebraic ℚ z)
       exact aeval_eq_zero_of_dvd_aeval_eq_zero du (minpoly.aeval ℚ t)
     let r := reduce low p (shiftBy (s.2 : ℚ) u) n
     have hr : r ∈ systems low p s.2 b n := List.mem_map.mpr ⟨u,hu,rfl⟩
-    simp [hb,guard] at h
+    rw [hb] at h
+    dsimp only at h
     split at h
     · split at h
       · rename_i hrows
-        subst cs
-        have hv := solution_eq hm root hg (n := n) (hrows r hr)
+        cases h
+        have hv := solution_eq hm root hg (n := n) (List.all_eq_true.mp hrows r hr)
         have hd : minpoly ℚ z ∣ ofCoeffList (substCode (solution r) p) := by
           apply minpoly.dvd
           rw [subst_spec,show val z (solution r) = _ from hv,root]
@@ -97,7 +102,8 @@ theorem stage_complete (h : NonzeroInput low p) : ∃ n, (stage low p n).isSome 
   | some => rfl
   | none =>
     have bad := List.findSome?_eq_none_iff.mp he (i,c) (by simp [jobs,n]; omega)
-    simp [test,hb,guard,bound,ok] at bad
+    simp only [test,hb,ite_eq_left bound,ok,ite_true] at bad
+    contradiction
 
 def generateCover (low : Code) (p : Equation) (h : NonzeroInput low p) : List ProofCode :=
   (first (stage low p) (stage_complete h) 0 (Nat.zero_le _)).1

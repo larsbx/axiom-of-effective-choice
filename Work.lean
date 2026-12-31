@@ -41,7 +41,7 @@ theorem pool_bound (d : ℕ) (l : List ℤ) :
   rw [List.length_map]
   have two (xs : List ℤ) (v : ℤ) :
       (xs.flatMap fun a => [a,v/a]).length = 2 * xs.length := by
-    induction xs <;> simp [*,Nat.mul_add,add_comm]
+    induction xs <;> simp [*,Nat.mul_add,add_comm] <;> omega
   rw [pairs,two]
   apply Nat.mul_le_mul_left
   exact (List.length_filter_le _ _).trans (by simp [integers])
@@ -125,13 +125,15 @@ def stageWork (low : Code) (p : Equation) (n : ℕ) :=
 
 theorem stage_bound (low : Code) (p : Equation) (n : ℕ) :
     2 * stageWork low p n ≤ (n+1)^2 * cap n := by
-  simpa [jobs,pow_two,stageWork] using total_le (jobs n) (work low p n) (cap n) (work_le low p n)
+  simpa [jobs,pow_two,stageWork,List.product,List.length_flatMap] using total_le (jobs n) (work low p n) (cap n) (work_le low p n)
 
 theorem probe_bound (low : Code) (p f : Equation) :
     (centroid f :: Fast.probes low p).length + (offsets p.length).length ≤ 2*p.length+8 := by
   have e : (Fast.probes low p).length ≤ 6 := by
     unfold Fast.probes
-    split <;> try decide
+    split
+    · simp
+    · simp
     unfold Fast.probes.special
     split <;> simp
     split <;> simp

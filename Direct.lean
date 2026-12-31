@@ -46,6 +46,7 @@ def direct (low : Code) (p : Equation) : Option (ProofCode ⊕ CoverProof) :=
 theorem probe_ok {low : Code} {p : Equation} {r : Code} {c : ProofCode}
     (h : probe low p r = some c) : check (monicCode low) p c = true := by
   unfold probe at h
+  dsimp only at h
   split at h
   · cases h; assumption
   contradiction
@@ -63,7 +64,7 @@ theorem direct_ok {low : Code} {p : Equation} {e : ProofCode ⊕ CoverProof}
     exact probe_ok hp
   unfold direct at h
   dsimp only at h
-  simp only [Option.orElse_eq_some_iff] at h
+  simp only [Option.orElse_eq_some] at h
   rcases h with h|⟨_,h⟩
   · rcases h with h|⟨_,h⟩
     · exact ok _ h

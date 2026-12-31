@@ -111,7 +111,8 @@ def pool (d : ℕ) (l : List ℤ) : List Code :=
 theorem pool_small {d : ℕ} {l : List ℤ} {u : Code} (h : u ∈ pool d l) :
     ofCoeffList u ≠ 0 ∧ (ofCoeffList u).natDegree ≤ d := by
   have he := (List.mem_filter.mp h).2
-  simp [equalCode_spec] at he
+  simp only [Bool.and_eq_true, Bool.not_eq_true', ← Bool.not_eq_true, equalCode_spec,
+    ofCoeffList_nil,decide_eq_true_eq] at he
   refine ⟨he.1,?_⟩
   by_contra! hge
   exact (leadingCoeff_ne_zero.mpr he.1 (coeff_natDegree.symm.trans (Fast.coeff_high u (by omega))))
@@ -141,6 +142,8 @@ theorem pool_complete {d : ℕ} {b : Code} (nz : ofCoeffList b ≠ 0) {B : ℚ[X
     mem_pairs (sample_ne (clearnz nz)) ?_,rfl⟩,?_⟩,by rw [he]; exact dvd_mul_left _ _⟩
   · rw [sample,atInt_spec]
     exact map_dvd (evalRingHom _) hg
-  simp [equalCode_spec,he,nu,len]
+  simp only [Bool.and_eq_true, Bool.not_eq_true', ← Bool.not_eq_true, equalCode_spec,
+    ofCoeffList_nil,decide_eq_true_eq,he]
+  exact ⟨nu,len⟩
 
 end AEC.RootCert.Radix
