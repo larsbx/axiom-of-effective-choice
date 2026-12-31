@@ -310,7 +310,7 @@ theorem after_ramp (e : Visit p) {t : I} (h : e.b ≤ t) : ramp e t = 1 := by
 theorem on_ramp (e : Visit p) {t : I} (l : e.a ≤ t) (r : t ≤ e.b) :
     ramp e t = (t.val - e.a.val) / (e.b.val - e.a.val) := by
   rw [ramp,min_eq_right ((div_le_one (width e)).mpr (sub_le_sub_right (show t.val ≤ e.b.val from r) _)),
-    max_eq_right (div_nonneg (sub_nonneg.mpr l) (width e).le)]
+    max_eq_right (div_nonneg (sub_nonneg.mpr (show e.a.val ≤ t.val from l)) (width e).le)]
 
 def pulse (e : Visit p) (t : I) : Circle := ↑(delta e * ramp e t)
 
@@ -435,6 +435,7 @@ def deform (p : Loop) (u t : I) : Space :=
   ⟨fun i => (p t).val i - (↑(u.val * correction p i t) : Circle), by
     obtain ⟨k,hk⟩ := (p t).property
     refine ⟨k,fun j hj => ?_⟩
+    change (p t).val j - (↑(u.val * correction p j t) : Circle) = 0
     rw [correction_zero p j t (hk j hj),hk j hj,mul_zero,AddCircle.coe_zero,sub_zero]⟩
 
 theorem deform_cont (p : Loop) : Continuous (fun z : I × I => deform p z.1 z.2) := by
@@ -453,9 +454,11 @@ theorem deform_fixed (p : Loop) (u t : I) (h : p t = origin) : deform p u t = or
 
 def straight (p : Loop) : Loop where
   toFun t := deform p 1 t
-  continuous_toFun := (deform_cont p).comp (continuous_const.prodMk continuous_id)
-  source' := deform_fixed p _ _ p.source
-  target' := deform_fixed p _ _ p.target
+  continuous_toFun := by
+    have k : Continuous (fun t : I => ((1 : I),t)) := continuous_const.prodMk continuous_id
+    exact (deform_cont p).comp k
+  source' := deform_fixed p 1 0 p.source
+  target' := deform_fixed p 1 1 p.target
 
 theorem same_class (p : Loop) : based p = based (straight p) := by
   apply (Path.Homotopic.Quotient.eq (p := p) (q := straight p)).mpr
@@ -465,8 +468,8 @@ theorem same_class (p : Loop) : based p = based (straight p) := by
             prop' := ?_ }⟩
   · intro t
     apply Subtype.ext; funext i
-    change (p t).val i - (↑((0 : I).val * correction p i t) : Circle) = _
-    simp
+    change (p t).val i - (↑((0 : I).val * correction p i t) : Circle) = (p t).val i
+    rw [show (0 : I).val = 0 from rfl,zero_mul,AddCircle.coe_zero,sub_zero]
   · intro u t ht
     change deform p u t = p t
     rcases ht with rfl|ht
@@ -478,7 +481,7 @@ theorem straight_coord (p : Loop) (t : I) (i : ℕ) :
     (straight p t).val i = ∑ e ∈ visits p i, pulse e t := by
   change (p t).val i - (↑((1 : I).val * correction p i t) : Circle) = _
   rw [show (1 : I).val = 1 from rfl,one_mul,correction,AddCircle.coe_add,AddCircle.coe_sub,
-    angle,AddCircle.coe_equivIco,linear,circle_sum]
+    angle,AddCircle.coe_equivIco,linear,circle_sum _ (fun e => delta e * ramp e t)]
   unfold pulse
   abel
 
@@ -528,7 +531,7 @@ theorem survivor {l : Letters} {c : ℕ × Bool} (h : Red l [c]) :
           subst v
           refine ⟨a ++ [(i,d),(i,!d)],b,by simp,?_,hb⟩
           exact Relation.ReflTransGen.head (show Red.Step _ (a ++ []) from Red.Step.not)
-            (by simpa using ha)
+            (by rw [List.append_nil]; exact ha)
         | cons z zs =>
           simp only [List.cons_append,List.cons.injEq] at he
           obtain ⟨rfl,rfl⟩ := he
@@ -869,16 +872,27 @@ theorem bracket {x y : List (Visit p)} {e f : Visit p}
 theorem pairing (L : List (Visit p)) (hl : ∀ e ∈ L, live e)
     (ho : L.Pairwise precedes) (hr : FreeGroup.Red (L.map key) []) :
     ∃ T, Paired L T := by
-  cases L with
-  | nil => exact ⟨∅,by constructor <;> simp [score,draw]⟩
-  | cons e l =>
-    obtain ⟨x,f,y,rfl,hk,h1,h2⟩ := mate hr
-    obtain ⟨_,_,_,ox,oy⟩ := crossing ho
-    obtain ⟨t,ht⟩ := pairing x (fun w hw => hl w (by simp [hw])) ox h1
-    obtain ⟨u,hu⟩ := pairing y (fun w hw => hl w (by simp [hw])) oy h2
-    exact ⟨_,bracket ho (hl e (by simp)) (hl f (by simp)) hk ht hu⟩
-termination_by L.length
-decreasing_by all_goals simp <;> omega
+  suffices aux : ∀ n : ℕ, ∀ M : List (Visit p), M.length ≤ n →
+      (∀ e ∈ M, live e) → M.Pairwise precedes → FreeGroup.Red (M.map key) [] →
+      ∃ T, Paired M T from aux _ L le_rfl hl ho hr
+  intro n
+  induction n with
+  | zero =>
+    intro M hm _ _ _
+    have eq : M = [] := List.length_eq_zero_iff.mp (Nat.eq_zero_of_le_zero hm)
+    subst M
+    exact ⟨∅,by constructor <;> simp [score,draw]⟩
+  | succ n ih =>
+    intro M hm liveM order red
+    cases M with
+    | nil => exact ⟨∅,by constructor <;> simp [score,draw]⟩
+    | cons e l =>
+      obtain ⟨x,f,y,rfl,hk,h1,h2⟩ := mate red
+      simp only [List.length_cons,List.length_append] at hm
+      obtain ⟨_,_,_,ox,oy⟩ := crossing order
+      obtain ⟨t,ht⟩ := ih x (by omega) (fun w hw => liveM w (by simp [hw])) ox h1
+      obtain ⟨u,hu⟩ := ih y (by omega) (fun w hw => liveM w (by simp [hw])) oy h2
+      exact ⟨_,bracket order (liveM e (by simp)) (liveM f (by simp)) hk ht hu⟩
 
 end AEC.Earring.Diagram
 
@@ -1040,7 +1054,7 @@ theorem fills {n : ℕ} {L : List (Visit p)} {T : Finset (Tile p)}
     apply Finset.sum_eq_zero
     intro w hw
     have lt := Finset.mem_range.mp (h.inside w.1 (a.ends w hw).1).2.2
-    exact ite_eq_right (fun e => k (e ▸ lt))
+    exact ite_eq_right (fun (e : w.1.i = i) => k (e ▸ lt))
 
 theorem control {L : ℕ → List (Visit p)} {T : ℕ → Finset (Tile p)}
     (h : ∀ n, Ordered (Finset.range n) (pool p (Finset.range n)) 0 1 (L n))
@@ -1061,7 +1075,7 @@ theorem straight_controlled (p : Loop) (h : readLoop (based p) = 1) :
   choose L hl hr using fun n => read_null p h (Finset.range n)
   choose T ht using fun n =>
     pairing (L n) (fun e he => (((hl n).mem e).mp he).2) (hl n).sorted (hr n)
-  exact ⟨_,fun n => fills (hl n) (ht n),control hl ht⟩
+  exact ⟨fun n => disk (ht n),fun n => fills (hl n) (ht n),control hl ht⟩
 
 theorem null_of_invisible (p : Loop) (h : readLoop (based p) = 1) : based p = 1 := by
   obtain ⟨D,hd,hc⟩ := straight_controlled p h
@@ -1099,7 +1113,19 @@ theorem readLoop_injective : Function.Injective readLoop := by
   apply div_eq_one.mp
   apply Diagram.separates
   apply (invisible _).mp
-  rw [map_div,h,div_self]
+  rw [map_div]
+  exact div_eq_one.mpr h
+
+theorem finite_determines (p q : PiOne) :
+    p = q ↔ ∀ s, retract s p = retract s q := by
+  constructor
+  · rintro rfl s; rfl
+  intro h
+  apply div_eq_one.mp
+  apply Diagram.separates (p / q)
+  intro s
+  rw [map_div]
+  exact div_eq_one.mpr (h s)
 
 theorem readLoop_bijective : Function.Bijective readLoop :=
   ⟨readLoop_injective,readLoop_onto⟩
@@ -1112,6 +1138,10 @@ theorem fundamental_natural (g : Perm) (p : PiOne) :
 
 theorem fundamental_realization (w : Word) :
     fundamentalEquiv (based (path w)) = wordLoop w := read_realization w
+
+theorem realized_eq_iff (v w : Word) :
+    based (path v) = based (path w) ↔ wordLoop v = wordLoop w := by
+  rw [← read_realization v,← read_realization w,readLoop_injective.eq_iff]
 
 theorem homology_separates : HomologySeparation := separation_implies Diagram.separates
 
@@ -1131,19 +1161,25 @@ theorem integral_loop (p : PiOne) :
     integralEquiv (hurewicz (Additive.ofMul (Group.Abelianization.of p))) =
     Additive.ofMul (Group.Abelianization.of (fundamentalEquiv p)) := readCycle_loop p
 
+theorem winding_kernel_equiv : Nonempty (winds.ker ≃+ sigma.ker) :=
+  comparison_iff.mp ⟨integralEquiv,fun x => (integral_spec x).1⟩
+
 end AEC.Earring
 
 #print axioms AEC.Earring.presented
 #print axioms AEC.Earring.readLoop_injective
+#print axioms AEC.Earring.finite_determines
 #print axioms AEC.Earring.readLoop_bijective
 #print axioms AEC.Earring.fundamentalEquiv
 #print axioms AEC.Earring.fundamental_natural
 #print axioms AEC.Earring.fundamental_realization
+#print axioms AEC.Earring.realized_eq_iff
 #print axioms AEC.Earring.homology_separates
 #print axioms AEC.Earring.readCycle_injective
 #print axioms AEC.Earring.readCycle_bijective
 #print axioms AEC.Earring.integralEquiv
 #print axioms AEC.Earring.integral_spec
 #print axioms AEC.Earring.integral_loop
+#print axioms AEC.Earring.winding_kernel_equiv
 end
 
