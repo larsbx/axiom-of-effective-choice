@@ -13,6 +13,8 @@ audit() {
   printf '%s passed (%s declarations)\n' "$mod" "$(grep -c "^'" "$tmp/$mod.txt")"
 }
 audit AEC axiom-audit.txt
+audit Quantitative quantitative-axiom-audit.txt
+audit EvidenceGap evidence-gap-axiom-audit.txt
 audit ComplexAEC complex-axiom-audit.txt
 audit ExactKernel kernel-axiom-audit.txt
 audit ExactAEC exact-axiom-audit.txt

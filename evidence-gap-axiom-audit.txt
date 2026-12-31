@@ -1,0 +1,17 @@
+'AEC.Quantitative.Gap.problem' does not depend on any axioms
+'AEC.Quantitative.Gap.input' does not depend on any axioms
+'AEC.Quantitative.Gap.Pairs' does not depend on any axioms
+'AEC.Quantitative.Gap.Answers' does not depend on any axioms
+'AEC.Quantitative.Gap.Sym' does not depend on any axioms
+'AEC.Quantitative.Gap.evidenceEquiv' does not depend on any axioms
+'AEC.Quantitative.Gap.transport' depends on axioms: [Quot.sound]
+'AEC.Quantitative.Gap.finitePairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Quantitative.Gap.onlyAnswer' does not depend on any axioms
+'AEC.Quantitative.Gap.answerAction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Quantitative.Gap.projects' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Quantitative.Gap.somePair' depends on axioms: [propext, Quot.sound]
+'AEC.Quantitative.Gap.someAnswer' depends on axioms: [propext, Quot.sound]
+'AEC.Quantitative.Gap.exact_costs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Quantitative.Gap.exact_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Quantitative.Gap.unbounded_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Quantitative.Gap.three_control' depends on axioms: [propext, Classical.choice, Quot.sound]

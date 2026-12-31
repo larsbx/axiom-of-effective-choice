@@ -10,6 +10,8 @@ An admitted equivalence transports both witnesses and accepted witness–certifi
 
 When orbit representatives and equivalences from the representatives are given as data, a family of common fixed witnesses at the representatives is equivalent to a certified selector with invariant witnesses. The corresponding statement for common fixed pairs characterizes invariance of the entire certificate. Uniqueness of the certified witness suffices for witness invariance. If each selected witness has at most one accepted certificate, its certificate is invariant as well. A unit witness with two interchangeable Boolean certificates demonstrates why certificate invariance requires a separate argument.
 
+[Quantitative.lean](Quantitative.lean) proves that the smallest orbit gives the exact number of external mark values needed to select equivariantly. For finite nonempty output spaces the minimum fixed width is the ceiling of its binary logarithm. [EvidenceGap.lean](EvidenceGap.lean) realizes every gap of $k$ bits with one witness and $2^k$ interchangeable certificates. See the [model and its limits](DISTILLATION.md#how-much-information-breaks-a-symmetry).
+
 ## Verification
 
 The module compiles on Lean 4.36.0 with warnings treated as errors. The [axiom audit](axiom-audit.txt) records the transitive dependencies of all 41 named declarations. Thirty-one have no axiom dependencies, including the 11 symmetry declarations. Nine use `propext`, with seven of those also using `Quot.sound`. Only `AEC.ZFCBoundary.ordinaryChoice_classical` uses `Classical.choice`. The equivalence with ordinary family choice uses the stated premises of its two implications.
@@ -207,9 +209,9 @@ The original exact-root extension covers 83 project declarations and five standa
 library probes. Separate fixtures cover the polynomial coverage extension. The older 41 core and 15 complex receipts are unchanged.
 See the [audit table](DISTILLATION.md#what-the-audit-shows) for the dependency breakdown.
 
-The 39 receipts cover 697 entries, including 72 for the accelerator,
-115 for the adaptive generator, 76 for single-evaluation recovery and 125
-for the bit-bounded generator. The 75 coverage entries
+The 41 receipts cover 733 entries, including 72 for the accelerator,
+115 for the adaptive generator, 76 for single-evaluation recovery, 125
+for the bit-bounded generator and 36 for quantitative symmetry. The 75 coverage entries
 include 14 generated verdicts, 12 successful coverage checks and 14 controls.
 Use `python check_coverage.py` for an additional exact-arithmetic cross-check
 on 50 targets. This optional check has no role in the Lean proof.
