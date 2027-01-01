@@ -1115,8 +1115,8 @@ subspace of $(\mathbb R/\mathbb Z)^{\mathbb N}$ where at most one
 coordinate is nonzero. This uses the product topology. Every neighborhood
 of zero contains all but finitely many circles. Coordinate permutations
 are homeomorphisms. The file constructs paths from zero to each point
-and retractions to finite bouquets. A homeomorphism to a planar drawing
-is outside the proof.
+and retractions to finite bouquets. The [planar comparison](#the-planar-hawaiian-earring)
+identifies this space with the union of tangent circles in the plane.
 
 **What is the homology group?** [SingularOne.lean](SingularOne.lean) uses
 the free abelian group on continuous oriented paths. Quotient by the
@@ -1485,8 +1485,69 @@ comparison with this path quotient, loop-generator Hurewicz formula
 or integral circle degree on the categorical object. The local proofs
 above supply these interfaces. They use the existing simplicial
 coproduct and kernel APIs. No compatibility hypothesis is left for
-the earring. Higher degrees, other coefficient objects and a homeomorphism
-to the planar earring remain outside this comparison.
+the earring. Higher degrees and other coefficient objects remain outside this comparison.
+
+### The planar Hawaiian earring
+
+The space in [PlanarCircles.lean](PlanarCircles.lean) is the subspace of
+the complex plane defined by
+$$
+P=\bigcup_{i\in\mathbb N}\{z\in\mathbb C:|z-r_i|=r_i\},
+\qquad r_i=\frac1{i+1}.
+$$
+The largest circle has center $(1,0)$ and radius one. Each circle passes
+through zero. In Cartesian coordinates the equation is
+$(x-r_i)^2+y^2=r_i^2$. Subtracting two such equations for distinct
+indices gives $x=0$, and then $y=0$. Thus only the origin has multiple
+circle labels.
+
+**Which homeomorphism?** The declaration
+`AEC.Earring.Planar.homeo` in [PlanarEarring.lean](PlanarEarring.lean)
+sends the point on axis $i$ with parameter $t\in\mathbb R/\mathbb Z$ to
+$$
+z_i(t)=r_i-r_i\exp(2\pi\mathrm i t).
+$$
+This starts at the common point and runs counterclockwise. At zero the
+formula gives the same value for every choice of label. On a single
+circle the unit phase $(r_i-z)/r_i$ recovers the parameter. Away from
+zero, tangency makes the label unique.
+
+**Why does the topology agree at the origin?** Use the compact parameter
+space $(\mathbb N\cup\{\infty\})\times(\mathbb R/\mathbb Z)$ with the
+one-point compactification of the discrete index set. The map to the
+product wedge sends $(i,t)$ to axis $i$ at $t$ and $(\infty,t)$ to the
+origin. Each coordinate is continuous because the corresponding finite
+index is clopen. This continuous surjection onto a Hausdorff space is a
+quotient map. The radius extends continuously by $r_\infty=0$. The
+formula above therefore gives a continuous map on the parameter space,
+including the entire fiber at infinity. It descends to a continuous
+bijection from the compact wedge to the Hausdorff planar subspace.
+This proves continuity of the inverse as well.
+
+**What gets transported?** [PlanarActions.lean](PlanarActions.lean)
+proves that the homeomorphism for a permutation $g$ sends
+$z_i(t)$ to $z_{g(i)}(t)$. On circle $i$ its formula is multiplication
+by $r_{g(i)}/r_i$. This is a homeomorphism of the earring itself.
+No extension to an ambient homeomorphism of the plane is asserted.
+
+[PlanarHomology.lean](PlanarHomology.lean) applies Mathlib's integral
+singular homology functor to the homeomorphism and its inverse.
+For winding coordinate $i$, collapse the other circles to the common
+point, read the parameter on circle $i$, and apply the integer degree
+isomorphism from #16. This specifies the coordinate convention even
+though the disks enclosed by the planar circles are nested. The theorem
+`original` recovers both the old winding map and #15's `integralEquiv`.
+The theorem `permuted_turn` computes the winding at $j$ of a positive
+turn on circle $i$ after reindexing as $1$ if $j=g(i)$ and $0$ otherwise.
+
+[PlanarCost.lean](PlanarCost.lean) identifies both selection problems
+equivariantly with those on the product wedge. On a section $s$ the
+action sends input $b$ to $g_*s(b\circ g)$, where $g_*$ is induced
+on homology. An additive section exists, yet no section is fixed by
+all circle permutations. The same obstruction holds for lifts of the
+all-ones sequence. Every orbit in either space has cardinality
+$\mathfrak c$. For both problems, `Fits` holds exactly at budgets
+$\kappa\geq\mathfrak c$, and `minimum_costs` gives the two minima.
 
 ## What the audit shows
 
@@ -1734,3 +1795,18 @@ Of the 122 new entries, `coeff` uses only `propext`. The other 121 use
 `propext`, `Classical.choice` and `Quot.sound`. The audit replays the
 existing 96 fixtures unchanged and compares the new declarations with
 their recorded output. No new axiom or computational oracle is used.
+
+### Planar comparison audit
+
+The five planar modules add **96 entries**, bringing the total to
+**1,718 entries across 108 audits**. All 96 use only `propext`,
+`Classical.choice` and `Quot.sound`. The Lean and Mathlib pins and the
+103 prior fixtures are unchanged.
+
+| Receipt | Entries |
+|---|---:|
+| [Metric circles and parametrization](planar-circles-axiom-audit.txt) | 14 |
+| [Compact quotient and homeomorphism](planar-earring-axiom-audit.txt) | 25 |
+| [Retractions and permutations](planar-actions-axiom-audit.txt) | 18 |
+| [Induced homology and winding](planar-homology-axiom-audit.txt) | 23 |
+| [Additive sections and selection costs](planar-cost-axiom-audit.txt) | 16 |
