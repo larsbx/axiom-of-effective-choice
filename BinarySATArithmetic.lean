@@ -91,7 +91,7 @@ theorem increment_spec (bs : Bits) :
     | false => simp [increment, value, Bool.toNat]; omega
     | true =>
       obtain ⟨v, len, steps⟩ := ih
-      simp only [increment, value, Bool.toNat, List.length_cons]
+      simp only [increment, value, Bool.toNat_true, Bool.toNat_false, List.length_cons]
       exact ⟨by omega, by omega, by omega⟩
 
 /-- A failed borrow means the entire word denotes zero. Width never grows. -/
@@ -124,7 +124,7 @@ theorem predecessor_spec (bs : Bits) :
         · intro q hq
           have eq : true :: p = q := by simpa [predecessor, h] using hq
           subst q
-          simp only [value, Bool.toNat, List.length_cons]
+          simp only [value, Bool.toNat_true, Bool.toNat_false, List.length_cons]
           exact ⟨by omega, by omega⟩
         · simpa only [predecessor, List.length_cons] using Nat.add_le_add_right steps 1
     | true =>
@@ -192,14 +192,14 @@ theorem exactLength_output (count : Bits) (a : List Bool) :
   induction a generalizing count with
   | nil =>
     have zero := (predecessor_spec count).1
-    simp [exactLength, zero]
+    simpa [exactLength, zero] using (eq_comm : value count = 0 ↔ 0 = value count)
   | cons b bs ih =>
     obtain ⟨zero, prev, _⟩ := predecessor_spec count
     cases h : (predecessor count).output with
     | none => simp [exactLength, h, zero.mp h]
     | some p =>
       have e : value count = value p + 1 := (prev p h).1.symm
-      simp [exactLength, h, ih, e, Nat.succ_eq_add_one]
+      simp [exactLength, h, ih, e]
 
 theorem exactLength_time (count : Bits) (a : List Bool) :
     (exactLength count a).time ≤ (a.length + 1) * (count.length + 2) := by

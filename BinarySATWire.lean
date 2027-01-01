@@ -153,24 +153,32 @@ theorem readList_reads {p : Reader α} {w : Writer α} (h : Reads p w) :
 theorem readList_decodes {p : Reader α} {w : Writer α} (h : Decodes p w)
     (src : Bits) (a : List α) (ha : (readList p src).value = some a) :
     (writeList w a (readList p src).rest).output = src := by
-  cases form : src with
-  | nil => simp [readList] at ha
-  | cons b tail =>
-    cases b with
-    | false => simp [readList] at ha; subst a; simp [readList, writeList]
-    | true =>
-      cases hx : (p tail).value with
-      | none => simp [readList, hx] at ha
-      | some x =>
-        cases hy : (readList p (p tail).rest).value with
-        | none => simp [readList, hx, hy] at ha
-        | some y =>
-          have e : x :: y = a := by simpa [readList, hx, hy] using ha
-          subst a
-          have hr := readList_decodes h (p tail).rest y hy
-          simp [readList, hx, writeList, hr, h tail x hx]
-termination_by src.length
-decreasing_by rw [form]; exact Nat.lt_succ_of_le (p tail).left
+  suffices aux : ∀ n (s : Bits) (a : List α), s.length = n →
+      (readList p s).value = some a → (writeList w a (readList p s).rest).output = s from
+    aux src.length src a rfl ha
+  intro n
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
+    intro s a hs hv
+    cases s with
+    | nil => simp [readList] at hv
+    | cons b tail =>
+      cases b with
+      | false => simp [readList] at hv; subst a; simp [readList, writeList]
+      | true =>
+        cases hx : (p tail).value with
+        | none => simp [readList, hx] at hv
+        | some x =>
+          cases hy : (readList p (p tail).rest).value with
+          | none => simp [readList, hx, hy] at hv
+          | some y =>
+            have e : x :: y = a := by simpa [readList, hx, hy] using hv
+            subst a
+            have short : (p tail).rest.length < n := by
+              rw [← hs]
+              exact Nat.lt_succ_of_le (p tail).left
+            have hr := ih _ short _ y rfl hy
+            simp [readList, hx, writeList, hr, h tail x hx]
 
 def ReadClock (p : Reader α) : Prop :=
   ∀ src, (p src).steps + (p src).rest.length =
@@ -197,7 +205,7 @@ theorem readPair_clock {p : Reader α} {q : Reader β} (hp : ReadClock p) (hq : 
 theorem readList_clock {p : Reader α} (h : ReadClock p) (src : Bits) :
     (readList p src).steps + (readList p src).rest.length =
       src.length + if (readList p src).value.isSome then 0 else 1 := by
-  cases form : src with
+  cases src with
   | nil => simp [readList]
   | cons b tail =>
     cases b with
@@ -218,7 +226,7 @@ theorem readList_clock {p : Reader α} (h : ReadClock p) (src : Bits) :
             Option.isSome_none, ite_true, Bool.false_eq_true, ite_false, Nat.add_zero,
             List.length_cons] <;> omega
 termination_by src.length
-decreasing_by rw [form]; exact Nat.lt_succ_of_le (p tail).left
+decreasing_by simpa only [List.length_cons] using Nat.lt_succ_of_le (p tail).left
 
 abbrev readWord := readList readBit
 abbrev readLiteral := readPair readWord readBit
@@ -255,7 +263,7 @@ theorem parse_sound (bs : Bits) (f : Formula) (h : (parse bs).output = some f) :
     (writeFormula f []).output = bs := by
   have bit : Decodes readBit bitWriter := by
     intro src v hv
-    cases form : src with
+    cases src with
     | nil => simp [readBit] at hv
     | cons b bs => simp [readBit] at hv; subst v; rfl
   have word : Decodes readWord wordWriter := readList_decodes bit

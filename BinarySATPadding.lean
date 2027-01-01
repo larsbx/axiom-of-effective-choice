@@ -72,7 +72,7 @@ theorem fresh_width (next : Bits) (rs : List Unit) :
 theorem fresh_time (next : Bits) (rs : List Unit) :
     (fresh next rs).time ≤ 1 + rs.length * (2 * (next.length + 2 * rs.length) + 23) := by
   induction rs generalizing next with
-  | nil => exact le_rfl
+  | nil => simp [fresh]
   | cons mark rs ih =>
     let i := (increment next).output
     let j := (increment i).output
@@ -96,8 +96,8 @@ theorem fresh_size (next : Bits) (rs : List Unit) :
     (4 * (next.length + 2 * rs.length) + 7) (by
       intro c hc
       obtain ⟨width, widths⟩ := (fresh_width next rs).2 c hc
-      have size := Clock.listSize_le_of_each literalSize c
-        (2 * (next.length + 2 * rs.length) + 2) (by
+      have size : clauseSize c ≤ 1 + c.length * (1 + (2 * (next.length + 2 * rs.length) + 2)) :=
+        Clock.listSize_le_of_each literalSize c _ (by
           intro l hl
           have := widths l hl
           simp only [literalSize, wordSize_eq]
@@ -236,6 +236,10 @@ theorem pad_time (input : Bits) (rs : List Unit) :
       have wire := (writeFormula_spec g []).2
       have size := construct_size f rs
       rw [← shape, fs] at size
+      have width : f.count.length ≤ input.length := fs ▸ count_width_le_size f
+      have scaled := Nat.mul_le_mul_left (2 * rs.length)
+        (show 4 * (f.count.length + 2 * rs.length) + 8 ≤
+          4 * (input.length + 2 * rs.length) + 8 by omega)
       dsimp only
       omega
 
@@ -245,7 +249,23 @@ theorem binary_controls :
     (check (writeFormula ⟨[true], [[([], true)]]⟩ []).output [true]).output = true ∧
     (check (writeFormula ⟨[true], [[([true], true)]]⟩ []).output [true]).output = false ∧
     (pad (writeFormula ⟨[true], [[([], true)]]⟩ []).output [()]).output.isSome = true ∧
-    (pad [false, false, true] [()]).output = none := by decide
+    (pad [false, false, true] [()]).output = none := by
+  have truncated : (parse [true]).output = none := by
+    simp [parse, readFormula, readPair, readList, readBit]
+  have trailing : (parse [false, false, true]).output = none := by
+    simp [parse, readFormula, readPair, readList]
+  have written (f : Formula) (a : Bits) :
+      (check (writeFormula f []).output a).output = (Clock.checkRaw f.denote a).output := by
+    simp [check, parse_roundtrip, checkTree_correct]
+  have good : (check (writeFormula ⟨[true], [[([], true)]]⟩ []).output [true]).output = true := by
+    rw [written]
+    decide
+  have bad : (check (writeFormula ⟨[true], [[([true], true)]]⟩ []).output [true]).output = false := by
+    rw [written]
+    decide
+  obtain ⟨out, _, emits, _⟩ := (pad_correct (writeFormula ⟨[true], [[([], true)]]⟩ []).output [()]).mp
+    ⟨[true], good⟩
+  exact ⟨by simp [truncated], by simp [trailing], good, bad, by simp [emits], by simp [pad, trailing]⟩
 
 end AEC.Complexity.SAT.Binary
 

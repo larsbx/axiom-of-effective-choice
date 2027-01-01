@@ -24,8 +24,8 @@ def validate (f : Formula) : Timed Bool :=
     (· && ·) true f.clauses
 
 theorem validate_output (f : Formula) : (validate f).output = true ↔ f.denote.WellFormed := by
-  simp [validate, scan_all, lessWith_output, List.all_eq_true, Formula.denote,
-    Clock.Raw.WellFormed, List.forall_mem_map]
+  simp only [validate, scan_all, List.all_eq_true, lessWith_output, Bool.false_eq_true,
+    and_false, or_false, Formula.denote, Clock.Raw.WellFormed, List.forall_mem_map]
 
 theorem validate_time (f : Formula) : (validate f).time ≤ cnfSize f.clauses * (f.count.length + 2) := by
   apply scan_scaled _ _ _ clauseSize _ _ (by omega)
@@ -33,10 +33,14 @@ theorem validate_time (f : Formula) : (validate f).time ≤ cnfSize f.clauses * 
   apply scan_scaled _ _ _ literalSize _ _ (by omega)
   intro l _
   refine (lessWith_time l.1 f.count false).trans ?_
-  have h := Nat.mul_le_mul_left l.1.length (show 1 ≤ f.count.length + 2 by omega)
-  simp only [Nat.mul_one] at h
-  simp only [literalSize, wordSize_eq, Nat.add_mul, Nat.one_mul]
-  omega
+  let factor := f.count.length + 2
+  have h : l.1.length ≤ l.1.length * factor := by
+    simpa only [Nat.mul_one] using Nat.mul_le_mul_left l.1.length (show 1 ≤ factor by dsimp [factor]; omega)
+  calc
+    l.1.length + f.count.length + 1 ≤ l.1.length + factor := by dsimp [factor]; omega
+    _ ≤ l.1.length * factor + factor := Nat.add_le_add_right h _
+    _ = (l.1.length + 1) * factor := by rw [Nat.add_mul, Nat.one_mul]
+    _ ≤ literalSize l * factor := Nat.mul_le_mul_right _ (by simp only [literalSize, wordSize_eq]; omega)
 
 def checkLiteral (a : List Bool) (l : Literal Bits) : Timed Bool :=
   let got := seek l.1 a
