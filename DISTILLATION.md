@@ -2034,3 +2034,36 @@ and `Quot.sound` where listed.
 | [Resource grades and transfers](complexity-resources-axiom-audit.txt) | 29 |
 | [Finite shared advice and transcripts](finite-advice-axiom-audit.txt) | 9 |
 | [Uniformity and pigeonhole controls](complexity-resource-controls-axiom-audit.txt) | 16 |
+
+## What can effective choice add to the Riemann proofs?
+
+Start with a witness the proof genuinely uses. The classical determinant
+route needs one object whose nonvanishing and arithmetic divisibility are
+both certified. The higher-rank Hodge route needs a pair of classes and
+control of their mixed pairing as the polarization degenerates. The
+arithmetic tensor curve route needs a coefficient whose local factors and
+global function agree with those attached to the input representation.
+For each route, ask which choices can be reproduced from the named input,
+which hypotheses certify that rule, and what quantitative margin it leaves.
+
+The first implemented example belongs in Arakelov N6. The inverse-Gram
+bound makes a moment-fibre lower estimate explicit. The joint residual
+certificate tests how much of that estimate a selected family of lifts can
+lose. Across the first prime return a candidate can pass a fixed budget
+with a joint certificate even when the separate column bounds exhaust that
+budget. The finite benchmark measures the isolated prime contribution.
+The full strip still has analytic enclosure and spanning obligations.
+[Arakelov N6 proof and benchmarks](https://github.com/larsbx/arakelov-hodge-index/pull/17)
+
+Three distinct selection questions follow. One can measure the cost of a
+certificate for a fixed input, measure the external information needed to
+choose a vector in a spectral space, and ask whether a certified witness
+transports under a precise change of formulation. For instance, a harmonic
+eigenspace and its orthogonal projector are invariant under a basis
+change. Within a nonzero eigenspace, the unitary action contains $-1$,
+which moves every unit vector. A vector choice can therefore require
+external marks even if the eigenspace is determined. The arithmetic
+subgroup and the available marks are part of the specification.
+
+The [roadmap](ROADMAP.md) pins the comparison sources and gives an evidence
+criterion for each of these questions.
