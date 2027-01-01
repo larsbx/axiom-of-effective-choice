@@ -6,27 +6,27 @@ set_option warningAsError true
 namespace AEC.Complexity
 open Symmetry
 
-universe u v w
+universe u v w a
 variable {P Q R : Problem.{u, v, w}}
 
 /-- The proposed pair emitted by a machine can still fail the verifier. -/
 abbrev Proposal (P : Problem.{u, v, w}) (x : P.Input) :=
-  (a : P.Witness x) × P.Evidence x a
+  Σ a : P.Witness x, P.Evidence x a
 
 def proposal {x : P.Input} (z : Fiber P x) : Proposal P x :=
   ⟨z.1, z.2.evidence⟩
 
 /-- These measures are determined by the encoding and the verifier. -/
 structure Encoding (P : Problem.{u, v, w}) where
-  size : P.Input → ℕ
-  witnessLength : (x : P.Input) → P.Witness x → ℕ
-  evidenceLength : (x : P.Input) → Proposal P x → ℕ
-  verifyTime : (x : P.Input) → Proposal P x → ℕ
+  size : P.Input → Nat
+  witnessLength : (x : P.Input) → P.Witness x → Nat
+  evidenceLength : (x : P.Input) → Proposal P x → Nat
+  verifyTime : (x : P.Input) → Proposal P x → Nat
 
 structure EvidenceBudget where
-  witness : ℕ → ℕ
-  evidence : ℕ → ℕ
-  verify : ℕ → ℕ
+  witness : Nat → Nat
+  evidence : Nat → Nat
+  verify : Nat → Nat
 
 def EvidenceBudget.accepts (B : EvidenceBudget) (E : Encoding P)
     (x : P.Input) (z : Fiber P x) : Prop :=
@@ -39,15 +39,15 @@ def Pointwise (E : Encoding P) (B : EvidenceBudget) : Prop :=
   ∀ x, ∃ z : Fiber P x, B.accepts E x z
 
 structure ProductionBudget where
-  time : ℕ → ℕ
-  workspace : ℕ → ℕ
+  time : Nat → Nat
+  workspace : Nat → Nat
 
-structure Run (α : Type*) where
+structure Run (α : Type a) where
   output : α
-  time : ℕ
-  workspace : ℕ
+  time : Nat
+  workspace : Nat
 
-def ProductionBudget.accepts (B : ProductionBudget) (n : ℕ) (run : Run α) : Prop :=
+def ProductionBudget.accepts (B : ProductionBudget) (n : Nat) (run : Run α) : Prop :=
   run.time ≤ B.time n ∧ run.workspace ≤ B.workspace n
 
 /-- A model with fixed program descriptions and measured executions on well-formed inputs. -/
@@ -58,9 +58,9 @@ structure Machine (P : Problem.{u, v, w}) where
 /-- A raw accounting model also measures runs outside the well-formed domain.
 Its charges must agree with the checked machine inside that domain. -/
 structure RawAccounting (E : Encoding P) (M : Machine P) where
-  size : P.Code → ℕ
-  time : M.Program → P.Code → ℕ
-  workspace : M.Program → P.Code → ℕ
+  size : P.Code → Nat
+  time : M.Program → P.Code → Nat
+  workspace : M.Program → P.Code → Nat
   size_agrees : ∀ x : P.Input, size x.1 = E.size x
   time_agrees : ∀ p (x : P.Input), time p x.1 = (M.run p x).time
   workspace_agrees : ∀ p (x : P.Input), workspace p x.1 = (M.run p x).workspace
@@ -103,19 +103,19 @@ def Uniform.solution (s : Uniform E M B T) : Solution P (programGrade E M B T) w
 /-- One program description per input size is supplied as advice.
 The size bound charges that description once at each size. -/
 structure ByLength (E : Encoding P) (M : Machine P) (B : EvidenceBudget) (T : ProductionBudget)
-    (programLength : M.Program → ℕ) (allowance : ℕ → ℕ) where
-  programAt : ℕ → M.Program
+    (programLength : M.Program → Nat) (allowance : Nat → Nat) where
+  programAt : Nat → M.Program
   description : ∀ n, programLength (programAt n) ≤ allowance n
   pair : (x : P.Input) → Fiber P x
   emits : ∀ x, (M.run (programAt (E.size x)) x).output = some (proposal (pair x))
   production : ∀ x, T.accepts (E.size x) (M.run (programAt (E.size x)) x)
   evidence : ∀ x, B.accepts E x (pair x)
 
-theorem ByLength.pointwise {length : M.Program → ℕ} {allowance : ℕ → ℕ}
+theorem ByLength.pointwise {length : M.Program → Nat} {allowance : Nat → Nat}
     (s : ByLength E M B T length allowance) : Pointwise E B :=
   fun x => ⟨s.pair x, s.evidence x⟩
 
-def Uniform.asByLength (s : Uniform E M B T) {length : M.Program → ℕ} {allowance : ℕ → ℕ}
+def Uniform.asByLength (s : Uniform E M B T) {length : M.Program → Nat} {allowance : Nat → Nat}
     (h : ∀ n, length s.program ≤ allowance n) : ByLength E M B T length allowance where
   programAt _ := s.program
   description := h
@@ -135,7 +135,7 @@ theorem no_uniform_of_two_inputs (x y : P.Input)
   · exact blocked (s.pair y) (s.emits y)
 
 /-- Supplying a program per size cannot separate two inputs of the same size. -/
-theorem no_byLength_of_same_size {length : M.Program → ℕ} {allowance : ℕ → ℕ}
+theorem no_byLength_of_same_size {length : M.Program → Nat} {allowance : Nat → Nat}
     (x y : P.Input) (size_eq : E.size x = E.size y)
     (h : ∀ p : M.Program, (∀ z : Fiber P x, (M.run p x).output ≠ some (proposal z)) ∨
       (∀ z : Fiber P y, (M.run p y).output ≠ some (proposal z))) :

@@ -50,7 +50,7 @@ def errors (tapes : Finset Tape) (answer : Tape → Bool) (bit : Bool) : Finset 
 
 theorem complete_on_seen (seen : Finset Tape) (answer : Tape → Bool) (bit : Bool)
     {t : Tape} (ht : t ∈ seen) :
-    complete seen answer bit t = answer t := if_pos ht
+    complete seen answer bit t = answer t := by simp [complete, ht]
 
 theorem errors_complete (seen tapes : Finset Tape) (contained : seen ⊆ tapes)
     (answer : Tape → Bool) (bit : Bool) :
@@ -75,6 +75,7 @@ theorem two_completions (seen tapes : Finset Tape) (contained : seen ⊆ tapes)
   · exact one
   · exact zero
 
+omit [DecidableEq Tape] in
 /-- More than twice the error allowance determines the bit uniquely
 whenever the observed sample comes from a valid run. -/
 theorem unique_bit_on_sample (seen : Finset Tape) (answer : Tape → Bool) (b : ℕ)
