@@ -83,6 +83,10 @@ audit PlanarEarring planar-earring-axiom-audit.txt
 audit PlanarActions planar-actions-axiom-audit.txt
 audit PlanarHomology planar-homology-axiom-audit.txt
 audit PlanarCost planar-cost-axiom-audit.txt
+audit AmbientDisks ambient-disks-axiom-audit.txt
+audit AmbientPermutations ambient-permutations-axiom-audit.txt
+audit AmbientStabilizer ambient-stabilizer-axiom-audit.txt
+audit AmbientCost ambient-cost-axiom-audit.txt
 audit ComplexAEC complex-axiom-audit.txt
 audit ExactKernel kernel-axiom-audit.txt
 audit ExactAEC exact-axiom-audit.txt
