@@ -8,8 +8,9 @@ namespace AEC.Complexity.SAT.Clock
 
 open Symmetry
 
-/-- One transition per constructor inspection or emission in the routines below.
-The counters are instrumentation for the abstract machine, not runtime measurements. -/
+/-- Counts the local steps of the displayed constructor machine. Each step
+inspects a fixed number of list or unary constructors or acts on bounded-size
+data. Counter arithmetic is instrumentation. -/
 structure Timed (α : Type) where
   output : α
   time : ℕ

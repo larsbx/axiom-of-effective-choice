@@ -19,17 +19,17 @@ theorem appendTimed_spec (xs ys : List α) :
 
 def pair (n : ℕ) (sign : Bool) : List (Literal Nat) := [(n, sign), (n + 1, sign)]
 
-/-- Nine constructor transitions per pair cover the successor indices,
-two two-literal clauses and the result record. Indices share unary tails. -/
+/-- Charge twenty local steps for a pair, covering its successor indices,
+literal records, list cells and control. Indices share unary tails. -/
 def fresh (next : ℕ) : ℕ → Timed (ℕ × CNF Nat)
   | 0 => ⟨(next, []), 1⟩
   | k + 1 =>
     let t := fresh (next + 2) k
-    ⟨(t.output.1, pair next true :: pair next false :: t.output.2), t.time + 9⟩
+    ⟨(t.output.1, pair next true :: pair next false :: t.output.2), t.time + 20⟩
 
 theorem fresh_spec (next k : ℕ) :
     (fresh next k).output.1 = next + 2 * k ∧
-      (fresh next k).output.2.length = 2 * k ∧ (fresh next k).time = 9 * k + 1 := by
+      (fresh next k).output.2.length = 2 * k ∧ (fresh next k).time = 20 * k + 1 := by
   induction k generalizing next with
   | zero => simp [fresh]
   | succ k ih =>
@@ -74,7 +74,7 @@ def constructPadding (f : Raw) (k : ℕ) : Timed Raw :=
 theorem constructPadding_spec (f : Raw) (k : ℕ) :
     (constructPadding f k).output.varCount = f.varCount + 2 * k ∧
     (constructPadding f k).output.clauses = f.clauses ++ (fresh f.varCount k).output.2 ∧
-    (constructPadding f k).time = 9 * k + f.clauses.length + 3 := by
+    (constructPadding f k).time = 20 * k + f.clauses.length + 3 := by
   obtain ⟨header, _, time⟩ := fresh_spec f.varCount k
   obtain ⟨clauses, appendTime⟩ := appendTimed_spec f.clauses (fresh f.varCount k).output.2
   refine ⟨header, clauses, ?_⟩
@@ -106,7 +106,7 @@ theorem padRaw_rejects (f : Raw) (k : ℕ) :
   dsimp only [padRaw]
   split <;> simp_all [validate_iff]
 
-theorem padRaw_time (f : Raw) (k : ℕ) : (padRaw f k).time ≤ 2 * f.size + 9 * k + 4 := by
+theorem padRaw_time (f : Raw) (k : ℕ) : (padRaw f k).time ≤ 2 * f.size + 20 * k + 4 := by
   have hv := validate_time f
   have ht := (constructPadding_spec f k).2.2
   have hl : f.clauses.length ≤ formulaSize f.clauses := list_length_le_size clauseSize f.clauses
@@ -345,7 +345,7 @@ theorem padWire_output (f : Raw) (k : ℕ) :
 
 /-- The full reduction clock includes serialization, with no well-formedness premise. -/
 theorem padWire_time (f : Raw) (k : ℕ) :
-    (padWire f k).time ≤ 3 * f.size + 11 * k + 2 * k * (2 * (f.varCount + 2 * k) + 8) + 5 := by
+    (padWire f k).time ≤ 3 * f.size + 22 * k + 2 * k * (2 * (f.varCount + 2 * k) + 8) + 5 := by
   have t := padRaw_time f k
   dsimp only [padWire]
   split
@@ -361,6 +361,7 @@ theorem clock_controls :
     (checkRaw ⟨1, [[(0, true)]]⟩ [true]).output = true ∧
     (checkRaw ⟨1, [[(0, true), (1, false)]]⟩ [true]).output = false ∧
     (checkRaw ⟨1, [[(0, true)]]⟩ [true, false]).output = false ∧
+    (padWire ⟨1, [[(0, true)]]⟩ 1).output.isSome = true ∧
     (padWire ⟨1, [[(1, true)]]⟩ 2).output = none := by decide
 
 end AEC.Complexity.SAT.Clock

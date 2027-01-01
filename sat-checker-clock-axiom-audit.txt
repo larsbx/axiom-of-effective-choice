@@ -1,0 +1,38 @@
+'AEC.Complexity.SAT.Clock.Timed' does not depend on any axioms
+'AEC.Complexity.SAT.Clock.Raw' does not depend on any axioms
+'AEC.Complexity.SAT.Clock.literalSize' does not depend on any axioms
+'AEC.Complexity.SAT.Clock.listSize' does not depend on any axioms
+'AEC.Complexity.SAT.Clock.Raw.size' does not depend on any axioms
+'AEC.Complexity.SAT.Clock.Raw.WellFormed' does not depend on any axioms
+'AEC.Complexity.SAT.Clock.list_length_le_size' depends on axioms: [propext, Quot.sound]
+'AEC.Complexity.SAT.Clock.listSize_append' depends on axioms: [propext, Quot.sound]
+'AEC.Complexity.SAT.Clock.listSize_le_of_each' depends on axioms: [propext, Quot.sound]
+'AEC.Complexity.SAT.Clock.scan' does not depend on any axioms
+'AEC.Complexity.SAT.Clock.scan_all' depends on axioms: [propext]
+'AEC.Complexity.SAT.Clock.scan_any' depends on axioms: [propext]
+'AEC.Complexity.SAT.Clock.scan_time' depends on axioms: [propext, Quot.sound]
+'AEC.Complexity.SAT.Clock.ltIndex' does not depend on any axioms
+'AEC.Complexity.SAT.Clock.ltIndex_output' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Clock.ltIndex_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Clock.validate' does not depend on any axioms
+'AEC.Complexity.SAT.Clock.validate_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Clock.validate_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Clock.lengthMatches' does not depend on any axioms
+'AEC.Complexity.SAT.Clock.lengthMatches_output' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Clock.lengthMatches_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Clock.seek' does not depend on any axioms
+'AEC.Complexity.SAT.Clock.seek_output' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Clock.seek_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Clock.valuation' depends on axioms: [propext]
+'AEC.Complexity.SAT.Clock.testLiteral' does not depend on any axioms
+'AEC.Complexity.SAT.Clock.testLiteral_output' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Clock.evaluate' does not depend on any axioms
+'AEC.Complexity.SAT.Clock.evaluate_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Clock.evaluate_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Clock.checkRaw' does not depend on any axioms
+'AEC.Complexity.SAT.Clock.checkRaw_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Clock.checkRaw_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Clock.problem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Clock.encoding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Clock.budget' does not depend on any axioms
+'AEC.Complexity.SAT.Clock.certificate_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
