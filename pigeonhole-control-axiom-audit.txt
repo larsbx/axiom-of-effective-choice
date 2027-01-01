@@ -1,0 +1,12 @@
+'AEC.Complexity.Pigeonhole.pigeonClause' does not depend on any axioms
+'AEC.Complexity.Pigeonhole.collisionClause' does not depend on any axioms
+'AEC.Complexity.Pigeonhole.formula' does not depend on any axioms
+'AEC.Complexity.Pigeonhole.pigeon_mem' depends on axioms: [propext]
+'AEC.Complexity.Pigeonhole.collision_mem' depends on axioms: [propext, Quot.sound]
+'AEC.Complexity.Pigeonhole.satisfies_formula_iff' depends on axioms: [propext, Quot.sound]
+'AEC.Complexity.Pigeonhole.unsatisfiable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.Pigeonhole.resolve_mem_sound' depends on axioms: [propext]
+'AEC.Complexity.Pigeonhole.resolution_control' depends on axioms: [propext, Quot.sound]
+'AEC.Complexity.Pigeonhole.RefutationFormat' does not depend on any axioms
+'AEC.Complexity.Pigeonhole.Fits' does not depend on any axioms
+'AEC.Complexity.Pigeonhole.comparison_at_budget' does not depend on any axioms

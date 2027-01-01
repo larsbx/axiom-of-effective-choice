@@ -1,0 +1,24 @@
+'AEC.Complexity.Branches.Vertex' does not depend on any axioms
+'AEC.Complexity.Branches.Edge' does not depend on any axioms
+'AEC.Complexity.Branches.Walk' does not depend on any axioms
+'AEC.Complexity.Branches.path' does not depend on any axioms
+'AEC.Complexity.Branches.pathIndex' does not depend on any axioms
+'AEC.Complexity.Branches.pathEquiv' does not depend on any axioms
+'AEC.Complexity.Branches.pathAction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.Branches.vertexAction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.Branches.finitePaths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.Branches.finiteVertices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.Branches.transitivePaths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.Branches.reachable_iff' does not depend on any axioms
+'AEC.Complexity.Branches.somePath' depends on axioms: [propext]
+'AEC.Complexity.Branches.verdict_bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.Branches.unrestricted_bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.Branches.names' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.Branches.rankings' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.Branches.vertices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.Branches.naming_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.Branches.ranking_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.Branches.naming_budget_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.Branches.ranking_budget_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.Branches.vertex_mark_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.Branches.four_branch_control' depends on axioms: [propext, Classical.choice, Quot.sound]
