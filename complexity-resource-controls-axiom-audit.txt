@@ -1,0 +1,16 @@
+'AEC.Complexity.ResourceControls.bitProblem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.ResourceControls.bitInput' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.ResourceControls.bitPair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.ResourceControls.bitEncoding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.ResourceControls.bitEvidence' does not depend on any axioms
+'AEC.Complexity.ResourceControls.bitProduction' does not depend on any axioms
+'AEC.Complexity.ResourceControls.constantMachine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.ResourceControls.bit_pointwise' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.ResourceControls.bitAdvice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.ResourceControls.bit_no_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.ResourceControls.bit_no_same_size_advice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.Pigeonhole.refutationProblem' does not depend on any axioms
+'AEC.Complexity.Pigeonhole.refutationEncoding' does not depend on any axioms
+'AEC.Complexity.Pigeonhole.refutationInput' does not depend on any axioms
+'AEC.Complexity.Pigeonhole.refutation_budget_iff' does not depend on any axioms
+'AEC.Complexity.Pigeonhole.refutation_pointwise_fits' does not depend on any axioms

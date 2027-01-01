@@ -20,6 +20,9 @@ audit AuthorizedExamples authorized-examples-axiom-audit.txt
 audit SATPadding sat-padding-axiom-audit.txt
 audit RankedBranches ranked-branches-axiom-audit.txt
 audit PigeonholeControl pigeonhole-control-axiom-audit.txt
+audit ComplexityResources complexity-resources-axiom-audit.txt
+audit FiniteAdvice finite-advice-axiom-audit.txt
+audit ComplexityResourceControls complexity-resource-controls-axiom-audit.txt
 audit FiniteDecoder finite-decoder-axiom-audit.txt
 audit Supplier supplier-axiom-audit.txt
 audit SupplierControls supplier-controls-axiom-audit.txt
