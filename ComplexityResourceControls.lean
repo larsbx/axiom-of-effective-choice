@@ -21,7 +21,9 @@ def bitProblem : Problem where
 def bitInput (b : Bool) : bitProblem.Input := ⟨b, trivial⟩
 
 def bitPair (x : bitProblem.Input) : Fiber bitProblem x :=
-  ⟨x.1, ⟨(), beq_self_eq_true x.1⟩⟩
+  ⟨x.1, ⟨(), by
+    change ((x.1 : Bool) == (x.1 : Bool)) = true
+    exact beq_self_eq_true (x.1 : Bool)⟩⟩
 
 def bitEncoding (size : Bool → ℕ) : Encoding bitProblem where
   size x := size x.1

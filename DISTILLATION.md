@@ -1668,6 +1668,69 @@ resolution lower bound, and Buss gave polynomial-size Frege proofs
 of the propositional pigeonhole principle. Those results are external
 to this Lean development. [Haken (1985)](https://doi.org/10.1016/0304-3975(85)90144-6) · [Buss (1987)](https://mathweb.ucsd.edu/~sbuss/ResearchWeb/php_PolyFrege/)
 
+### Which resource claims survive a reduction?
+
+[ComplexityResources.lean](ComplexityResources.lean) separates the costs of
+writing a witness, writing its evidence, checking it, producing it, and
+holding the workspace needed during production. An encoding specifies
+input length and the first three costs. A machine model gives a fixed
+program language and accounted executions. Claims about a complexity
+class require proving that the accounting agrees with that class's
+machine model.
+
+| Claim | Quantification |
+|---|---|
+| `Pointwise` | Each well-formed input has some checked pair within the evidence budgets. |
+| `Uniform` | One program emits the same pair the verifier checks, within the time and workspace budgets on every well-formed input. |
+| `ByLength` | One supplied program description per input size serves every input of that size, with an additional bound on its length. |
+| `RawAccounting.bounded` | The same production bounds hold on every raw code, including inputs outside the witness domain. |
+
+The raw accounting interface requires agreement on well-formed inputs.
+This matters when a search theorem promises a witness only on yes
+instances but the time bound has to hold on all instances.
+`Uniform.solution` constructs an AEC solution in the corresponding
+program grade. Both producer interfaces imply pointwise evidence.
+The constant-output control has short evidence at both inputs and
+admits length-indexed advice when the sizes differ, yet it has no uniform
+program in that model. When the sizes coincide, one description must
+serve both inputs and advice also fails.
+[ComplexityResourceControls.lean](ComplexityResourceControls.lean)
+
+An existing AEC reduction can carry an evidence budget with proofs of
+the witness length, evidence length and checking bounds. Pulling back a
+uniform producer additionally requires a program compiler and proofs of
+what it emits and what time and workspace it uses. Both forms of
+transfer compose. Symmetry and mark authority are separate premises
+when a reduction also needs to transport the marking policy.
+
+### What exactly does the finite tape argument supply?
+
+[FiniteAdvice.lean](FiniteAdvice.lean) proves that one tape works on all
+tests when the sum of the bad-tape counts is strictly below the number
+of available tapes. The two-tape control shows that having a good tape
+for each test is insufficient. The positive theorem proves shared
+existence. Producing a tape uniformly across input sizes is a further
+program obligation.
+
+The module also checks the finite observation bound used in the
+black-box control. A transcript with at most `b` replies of each kind
+extends to two tables, one for each candidate correct bit, both within
+the error budget. A sample of more than `2*b` distinct tapes supports at
+most one candidate bit within that budget. These lemmas concern explicit
+finite tables and samples. An adaptive decision-tree lower bound would
+also need a model of query histories and a proof that one adversary
+serves every prefix.
+
+### What still connects these controls to the five problems?
+
+| Problem | Current interface and remaining obligation |
+|---|---|
+| P vs. NP | A checked witness and a uniform producer have distinct bounds. To apply the grade to SAT, connect the encoded checker and a machine model to a global clock on all inputs. |
+| NP vs. coNP | The pigeonhole formats now embed into the length and checking budgets. The known proof-size comparison supplies premises for one family. A class-level claim needs a sound, complete proof system for arbitrary tautologies and a bound on all shortest proofs. |
+| P vs. BPP | Shared finite advice and uniform advice generation have distinct obligations. To transfer the finite result, model amplification and use the tape count and error estimates for a program family. |
+| VP vs. VNP | Size-indexed descriptions fit the nonuniform pattern. The next adapter needs an arithmetic circuit semantics over a fixed field, gate count and exact polynomial correctness. |
+| L vs. NL | The producer grade has a workspace bound, and ranked paths already supply a marking control. A directed-reachability adapter needs read-only graph access, streaming witness output and a bound on working storage. |
+
 ## What the audit shows
 
 The original executable fragment started from [#3 at 80823d7](https://github.com/larsbx/axiom-of-effective-choice/commit/80823d7f7342e4037462d83ac75901630777f763). The Lean 4.36.0 and Mathlib pins are unchanged. The old 56 declarations retain their receipts.
@@ -1958,3 +2021,16 @@ receipts are unchanged.
 | [Extension criteria, swaps and reflection](ambient-permutations-axiom-audit.txt) | 13 |
 | [Setwise preservation of the earring](ambient-stabilizer-axiom-audit.txt) | 9 |
 | [Restricted actions and exact costs](ambient-cost-axiom-audit.txt) | 12 |
+
+### Complexity resource audit
+
+The three fixtures add **54 entries**, bringing the total to **1,864
+entries across 118 audits**. All 29 resource grade and transfer entries
+are axiom-free. The controls use only `propext`, `Classical.choice`
+and `Quot.sound` where listed.
+
+| Receipt | Entries |
+|---|---:|
+| [Resource grades and transfers](complexity-resources-axiom-audit.txt) | 29 |
+| [Finite shared advice and transcripts](finite-advice-axiom-audit.txt) | 9 |
+| [Uniformity and pigeonhole controls](complexity-resource-controls-axiom-audit.txt) | 16 |
