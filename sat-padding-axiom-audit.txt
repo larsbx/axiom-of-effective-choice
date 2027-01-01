@@ -1,0 +1,15 @@
+'AEC.Complexity.SAT.Satisfies' does not depend on any axioms
+'AEC.Complexity.SAT.check' does not depend on any axioms
+'AEC.Complexity.SAT.check_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.pairClause' does not depend on any axioms
+'AEC.Complexity.SAT.pad' does not depend on any axioms
+'AEC.Complexity.SAT.pad_length' depends on axioms: [propext, Quot.sound]
+'AEC.Complexity.SAT.satisfies_pad_iff' depends on axioms: [propext, Quot.sound]
+'AEC.Complexity.SAT.modelEquiv' depends on axioms: [propext, Quot.sound]
+'AEC.Complexity.SAT.sat_pad_iff' depends on axioms: [propext, Quot.sound]
+'AEC.Complexity.SAT.modelAction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.relabel_old' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.relabel_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.orbitEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.orbit_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.mark_budget_iff' depends on axioms: [propext, Classical.choice, Quot.sound]

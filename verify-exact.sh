@@ -17,6 +17,9 @@ audit Quantitative quantitative-axiom-audit.txt
 audit EvidenceGap evidence-gap-axiom-audit.txt
 audit Authorized authorized-axiom-audit.txt
 audit AuthorizedExamples authorized-examples-axiom-audit.txt
+audit SATPadding sat-padding-axiom-audit.txt
+audit RankedBranches ranked-branches-axiom-audit.txt
+audit PigeonholeControl pigeonhole-control-axiom-audit.txt
 audit FiniteDecoder finite-decoder-axiom-audit.txt
 audit Supplier supplier-axiom-audit.txt
 audit SupplierControls supplier-controls-axiom-audit.txt
