@@ -57,6 +57,9 @@ setwise. [AmbientCost.lean](AmbientCost.lean) proves that restricting to
 extendible permutations reduces the minimum alphabet for both an all-ones
 lift and an additive section from the continuum to one mark (zero bits).
 
+The [Riemann proof research roadmap](ROADMAP.md) tracks certificate cost,
+spectral symmetry and transport between analytic proof routes.
+
 ## Verification
 
 The module compiles on Lean 4.36.0 with warnings treated as errors. The [axiom audit](axiom-audit.txt) records the transitive dependencies of all 41 named declarations. Thirty-one have no axiom dependencies, including the 11 symmetry declarations. Nine use `propext`, with seven of those also using `Quot.sound`. Only `AEC.ZFCBoundary.ordinaryChoice_classical` uses `Classical.choice`. The equivalence with ordinary family choice uses the stated premises of its two implications.
