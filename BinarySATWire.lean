@@ -122,7 +122,9 @@ theorem readPair_reads {p : Reader α} {q : Reader β} {u : Writer α} {v : Writ
   rintro ⟨a, b⟩ tail
   obtain ⟨ha, ra⟩ := left a (v b tail).output
   obtain ⟨hb, rb⟩ := right b tail
-  simp [readPair, writePair, ha, ra, hb, rb]
+  simp [readPair, writePair, ha]
+  rw [ra]
+  exact ⟨hb, rb⟩
 
 theorem readPair_decodes {p : Reader α} {q : Reader β} {u : Writer α} {v : Writer β}
     (left : Decodes p u) (right : Decodes q v) : Decodes (readPair p q) (writePair u v) := by
@@ -144,12 +146,14 @@ theorem readList_reads {p : Reader α} {w : Writer α} (h : Reads p w) :
   | nil => simp [writeList, readList]
   | cons x xs ih =>
     obtain ⟨hx, rx⟩ := h x (writeList w xs tail).output
-    simp [writeList, readList, hx, rx, ih.1, ih.2]
+    simp [writeList, readList, hx]
+    rw [rx]
+    exact ih
 
 theorem readList_decodes {p : Reader α} {w : Writer α} (h : Decodes p w)
     (src : Bits) (a : List α) (ha : (readList p src).value = some a) :
     (writeList w a (readList p src).rest).output = src := by
-  cases src with
+  cases form : src with
   | nil => simp [readList] at ha
   | cons b tail =>
     cases b with
@@ -166,7 +170,7 @@ theorem readList_decodes {p : Reader α} {w : Writer α} (h : Decodes p w)
           have hr := readList_decodes h (p tail).rest y hy
           simp [readList, hx, writeList, hr, h tail x hx]
 termination_by src.length
-decreasing_by simpa only [List.length_cons] using Nat.lt_succ_of_le (p tail).left
+decreasing_by rw [form]; exact Nat.lt_succ_of_le (p tail).left
 
 def ReadClock (p : Reader α) : Prop :=
   ∀ src, (p src).steps + (p src).rest.length =
@@ -185,15 +189,15 @@ theorem readPair_clock {p : Reader α} {q : Reader β} (hp : ReadClock p) (hq : 
   | none => simpa [readPair, ha] using first
   | some a =>
     cases hb : (q (p src).rest).value <;>
-      simp only [ha, hb, Option.isSome_some, Option.isSome_none, if_true, Bool.false_eq_true,
-        if_false, Nat.add_zero] at first second <;>
+      simp only [ha, hb, Option.isSome_some, Option.isSome_none, ite_true, Bool.false_eq_true,
+        ite_false, Nat.add_zero] at first second <;>
       simp only [readPair, ha, hb, Option.map_some, Option.map_none, Option.isSome_some,
-        Option.isSome_none, if_true, Bool.false_eq_true, if_false, Nat.add_zero] <;> omega
+        Option.isSome_none, ite_true, Bool.false_eq_true, ite_false, Nat.add_zero] <;> omega
 
 theorem readList_clock {p : Reader α} (h : ReadClock p) (src : Bits) :
     (readList p src).steps + (readList p src).rest.length =
       src.length + if (readList p src).value.isSome then 0 else 1 := by
-  cases src with
+  cases form : src with
   | nil => simp [readList]
   | cons b tail =>
     cases b with
@@ -202,19 +206,19 @@ theorem readList_clock {p : Reader α} (h : ReadClock p) (src : Bits) :
       have first := h tail
       cases ha : (p tail).value with
       | none =>
-        simp only [ha, Option.isSome_none, Bool.false_eq_true, if_false] at first
+        simp only [ha, Option.isSome_none, Bool.false_eq_true, ite_false] at first
         simp [readList, ha]
         omega
       | some a =>
         have rest := readList_clock h (p tail).rest
         cases hb : (readList p (p tail).rest).value <;>
-          simp only [ha, hb, Option.isSome_some, Option.isSome_none, if_true, Bool.false_eq_true,
-            if_false, Nat.add_zero] at first rest <;>
+          simp only [ha, hb, Option.isSome_some, Option.isSome_none, ite_true, Bool.false_eq_true,
+            ite_false, Nat.add_zero] at first rest <;>
           simp only [readList, ha, hb, Option.map_some, Option.map_none, Option.isSome_some,
-            Option.isSome_none, if_true, Bool.false_eq_true, if_false, Nat.add_zero,
+            Option.isSome_none, ite_true, Bool.false_eq_true, ite_false, Nat.add_zero,
             List.length_cons] <;> omega
 termination_by src.length
-decreasing_by simpa only [List.length_cons] using Nat.lt_succ_of_le (p tail).left
+decreasing_by rw [form]; exact Nat.lt_succ_of_le (p tail).left
 
 abbrev readWord := readList readBit
 abbrev readLiteral := readPair readWord readBit
@@ -229,8 +233,10 @@ def parse (bs : Bits) : Timed (Option Formula) :=
   ⟨if r.rest.isEmpty then r.value else none, r.steps + 1⟩
 
 theorem parse_time (bs : Bits) : (parse bs).time ≤ bs.length + 2 := by
-  have time := readPair_clock (readList_clock readBit_clock)
-    (readList_clock (readList_clock (readPair_clock (readList_clock readBit_clock) readBit_clock))) bs
+  have clock : ReadClock (readPair readWord readClauses) :=
+    readPair_clock (readList_clock readBit_clock)
+      (readList_clock (readList_clock (readPair_clock (readList_clock readBit_clock) readBit_clock)))
+  have time := clock bs
   change (readPair readWord readClauses bs).steps + 1 ≤ _
   split at time <;> omega
 
@@ -249,7 +255,7 @@ theorem parse_sound (bs : Bits) (f : Formula) (h : (parse bs).output = some f) :
     (writeFormula f []).output = bs := by
   have bit : Decodes readBit bitWriter := by
     intro src v hv
-    cases src with
+    cases form : src with
     | nil => simp [readBit] at hv
     | cons b bs => simp [readBit] at hv; subst v; rfl
   have word : Decodes readWord wordWriter := readList_decodes bit
@@ -270,3 +276,36 @@ theorem parse_sound (bs : Bits) (f : Formula) (h : (parse bs).output = some f) :
   next => contradiction
 
 end AEC.Complexity.SAT.Binary
+
+#print axioms AEC.Complexity.SAT.Binary.value
+#print axioms AEC.Complexity.SAT.Binary.Formula
+#print axioms AEC.Complexity.SAT.Binary.Formula.denote
+#print axioms AEC.Complexity.SAT.Binary.bitWriter
+#print axioms AEC.Complexity.SAT.Binary.wordSize_eq
+#print axioms AEC.Complexity.SAT.Binary.wordWriter_spec
+#print axioms AEC.Complexity.SAT.Binary.literalWriter
+#print axioms AEC.Complexity.SAT.Binary.literalSize
+#print axioms AEC.Complexity.SAT.Binary.literalWriter_spec
+#print axioms AEC.Complexity.SAT.Binary.Formula.size
+#print axioms AEC.Complexity.SAT.Binary.writeFormula
+#print axioms AEC.Complexity.SAT.Binary.writeFormula_spec
+#print axioms AEC.Complexity.SAT.Binary.Parsed
+#print axioms AEC.Complexity.SAT.Binary.readBit
+#print axioms AEC.Complexity.SAT.Binary.readPair
+#print axioms AEC.Complexity.SAT.Binary.readList
+#print axioms AEC.Complexity.SAT.Binary.Reads
+#print axioms AEC.Complexity.SAT.Binary.Decodes
+#print axioms AEC.Complexity.SAT.Binary.writePair
+#print axioms AEC.Complexity.SAT.Binary.readPair_reads
+#print axioms AEC.Complexity.SAT.Binary.readPair_decodes
+#print axioms AEC.Complexity.SAT.Binary.readList_reads
+#print axioms AEC.Complexity.SAT.Binary.readList_decodes
+#print axioms AEC.Complexity.SAT.Binary.ReadClock
+#print axioms AEC.Complexity.SAT.Binary.readBit_clock
+#print axioms AEC.Complexity.SAT.Binary.readPair_clock
+#print axioms AEC.Complexity.SAT.Binary.readList_clock
+#print axioms AEC.Complexity.SAT.Binary.readFormula
+#print axioms AEC.Complexity.SAT.Binary.parse
+#print axioms AEC.Complexity.SAT.Binary.parse_time
+#print axioms AEC.Complexity.SAT.Binary.parse_roundtrip
+#print axioms AEC.Complexity.SAT.Binary.parse_sound

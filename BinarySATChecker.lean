@@ -171,3 +171,22 @@ theorem check_time (input a : Bits) :
     omega
 
 end AEC.Complexity.SAT.Binary
+
+#print axioms AEC.Complexity.SAT.Binary.scan_scaled
+#print axioms AEC.Complexity.SAT.Binary.validate
+#print axioms AEC.Complexity.SAT.Binary.validate_output
+#print axioms AEC.Complexity.SAT.Binary.validate_time
+#print axioms AEC.Complexity.SAT.Binary.checkLiteral
+#print axioms AEC.Complexity.SAT.Binary.checkLiteral_output
+#print axioms AEC.Complexity.SAT.Binary.evaluate
+#print axioms AEC.Complexity.SAT.Binary.evaluate_output
+#print axioms AEC.Complexity.SAT.Binary.evaluate_time
+#print axioms AEC.Complexity.SAT.Binary.checkTree
+#print axioms AEC.Complexity.SAT.Binary.checkTree_correct
+#print axioms AEC.Complexity.SAT.Binary.count_width_le_size
+#print axioms AEC.Complexity.SAT.Binary.cnfSize_le_size
+#print axioms AEC.Complexity.SAT.Binary.checkTree_time
+#print axioms AEC.Complexity.SAT.Binary.check
+#print axioms AEC.Complexity.SAT.Binary.check_correct
+#print axioms AEC.Complexity.SAT.Binary.parse_size
+#print axioms AEC.Complexity.SAT.Binary.check_time

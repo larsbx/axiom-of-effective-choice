@@ -224,3 +224,18 @@ theorem exactLength_time (count : Bits) (a : List Bool) :
       omega
 
 end AEC.Complexity.SAT.Binary
+
+#print axioms AEC.Complexity.SAT.Binary.tieBit
+#print axioms AEC.Complexity.SAT.Binary.lessWith
+#print axioms AEC.Complexity.SAT.Binary.lessWith_output
+#print axioms AEC.Complexity.SAT.Binary.lessWith_time
+#print axioms AEC.Complexity.SAT.Binary.increment
+#print axioms AEC.Complexity.SAT.Binary.increment_spec
+#print axioms AEC.Complexity.SAT.Binary.predecessor
+#print axioms AEC.Complexity.SAT.Binary.predecessor_spec
+#print axioms AEC.Complexity.SAT.Binary.seek
+#print axioms AEC.Complexity.SAT.Binary.seek_output
+#print axioms AEC.Complexity.SAT.Binary.seek_time
+#print axioms AEC.Complexity.SAT.Binary.exactLength
+#print axioms AEC.Complexity.SAT.Binary.exactLength_output
+#print axioms AEC.Complexity.SAT.Binary.exactLength_time

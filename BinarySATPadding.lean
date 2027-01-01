@@ -27,18 +27,22 @@ theorem fresh_denote (next : Bits) (rs : List Unit) :
   | cons mark rs ih =>
     let i := (increment next).output
     let j := (increment i).output
-    have v := (increment_spec next).1
-    have w := (increment_spec i).1
-    change value i = value next + 1 at v
-    change value j = value i + 1 at w
-    rw [v] at w
+    have v : value i = value next + 1 := (increment_spec next).1
+    have w : value j = value next + 2 := by
+      have h := (increment_spec i).1
+      change value j = value i + 1 at h
+      omega
     have rest := ih j
     rw [w] at rest
-    simp only [fresh, Clock.fresh, List.length_cons, decodeClauses, List.map_cons, List.map_nil]
-    exact congrArg
-      (fun (n, cs) => (n, [(value next, true), (value next + 1, true)] ::
-                         [(value next, false), (value next + 1, false)] :: cs))
-      (by simpa [decodeClauses, v, i, j, Clock.pair, Nat.add_assoc] using rest)
+    change (value (fresh j rs).output.1,
+        [(value next, true), (value i, true)] :: [(value next, false), (value i, false)] ::
+          decodeClauses (fresh j rs).output.2) =
+      ((Clock.fresh (value next + 2) rs.length).output.1,
+        Clock.pair (value next) true :: Clock.pair (value next) false ::
+          (Clock.fresh (value next + 2) rs.length).output.2)
+    rw [v]
+    exact congrArg (fun (n, cs) =>
+      (n, Clock.pair (value next) true :: Clock.pair (value next) false :: cs)) rest
 
 theorem fresh_width (next : Bits) (rs : List Unit) :
     (fresh next rs).output.1.length ≤ next.length + 2 * rs.length ∧
@@ -113,11 +117,16 @@ theorem construct_denote (f : Formula) (rs : List Unit) :
     (construct f rs).output.denote = (Clock.constructPadding f.denote rs.length).output := by
   have count := congrArg Prod.fst (fresh_denote f.count rs)
   have body := congrArg Prod.snd (fresh_denote f.count rs)
-  simp only [construct, Formula.denote, (appendTimed_spec _ _).1, List.map_append,
-    Clock.constructPadding]
-  simp only [(appendTimed_spec _ _).1]
+  change Clock.Raw.mk (value (fresh f.count rs).output.1)
+      (decodeClauses (appendTimed f.clauses (fresh f.count rs).output.2).output) =
+    Clock.Raw.mk (Clock.fresh (value f.count) rs.length).output.1
+      (appendTimed (decodeClauses f.clauses) (Clock.fresh (value f.count) rs.length).output.2).output
+  rw [(appendTimed_spec _ _).1, (appendTimed_spec _ _).1]
+  change Clock.Raw.mk (value (fresh f.count rs).output.1)
+      ((f.clauses ++ (fresh f.count rs).output.2).map (List.map fun l => (value l.1, l.2))) = _
+  rw [List.map_append]
   exact congrArg₂ Clock.Raw.mk count
-    (congrArg (f.clauses.map (List.map fun l => (value l.1, l.2)) ++ ·) body)
+    (congrArg (decodeClauses f.clauses ++ ·) body)
 
 theorem construct_size (f : Formula) (rs : List Unit) :
     (construct f rs).output.size ≤
@@ -220,7 +229,7 @@ theorem pad_time (input : Bits) (rs : List Unit) :
       omega
     · rename_i g hg
       have shape : g = (construct f rs).output := by
-        unfold padTree at hg
+        dsimp only [padTree] at hg
         split at hg
         · exact (Option.some.inj hg).symm
         · contradiction
@@ -239,3 +248,20 @@ theorem binary_controls :
     (pad [false, false, true] [()]).output = none := by decide
 
 end AEC.Complexity.SAT.Binary
+
+#print axioms AEC.Complexity.SAT.Binary.fresh
+#print axioms AEC.Complexity.SAT.Binary.decodeClauses
+#print axioms AEC.Complexity.SAT.Binary.fresh_denote
+#print axioms AEC.Complexity.SAT.Binary.fresh_width
+#print axioms AEC.Complexity.SAT.Binary.fresh_time
+#print axioms AEC.Complexity.SAT.Binary.fresh_size
+#print axioms AEC.Complexity.SAT.Binary.construct
+#print axioms AEC.Complexity.SAT.Binary.construct_denote
+#print axioms AEC.Complexity.SAT.Binary.construct_size
+#print axioms AEC.Complexity.SAT.Binary.padTree
+#print axioms AEC.Complexity.SAT.Binary.padTree_denote
+#print axioms AEC.Complexity.SAT.Binary.padTree_time
+#print axioms AEC.Complexity.SAT.Binary.pad
+#print axioms AEC.Complexity.SAT.Binary.pad_correct
+#print axioms AEC.Complexity.SAT.Binary.pad_time
+#print axioms AEC.Complexity.SAT.Binary.binary_controls

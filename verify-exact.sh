@@ -15,7 +15,29 @@ audit() {
 status=0
 for mod in AEC Quantitative SATPadding ComplexityResources SATCheckerClock SATPaddingClock BinarySATWire BinarySATArithmetic BinarySATChecker BinarySATPadding; do
   printf '\nLean preflight %s\n' "$mod"
-  lean -j 2 -o "$tmp/$mod.olean" "$mod.lean" > "$tmp/$mod.txt" || status=1
-  cat "$tmp/$mod.txt"
+  if lean -j 2 -o "$tmp/$mod.olean" "$mod.lean" > "$tmp/$mod.txt"; then
+    cat "$tmp/$mod.txt"
+  else
+    status=1
+    cat "$tmp/$mod.txt"
+    if [[ "$mod" == BinarySAT* ]]; then
+      printf 'Non-verifying downstream interface for %s\n' "$mod"
+      mkdir -p "$tmp/interface"
+      python3 - "$mod.lean" "$tmp/interface/$mod.lean" <<'PYTHON'
+from pathlib import Path
+from sys import argv
+import re
+source = Path(argv[1]).read_text()
+source = source.replace("set_option warningAsError true", "set_option warningAsError false")
+boundary = r"(?=^(?:(?:private )?(?:theorem|def|abbrev|structure|instance) |end |namespace |#print |/--|/-!|open |variable |set_option )|\Z)"
+pattern = r"(?ms)^(?:private )?theorem "+r".*?"+boundary
+def interface(m):
+    header, sep, _ = m.group().partition(":=")
+    return header + sep + " by sorry\n\n"
+Path(argv[2]).write_text(re.sub(pattern, interface, source))
+PYTHON
+      lean -j 2 --root="$tmp/interface" -o "$tmp/$mod.olean" "$tmp/interface/$mod.lean" > "$tmp/$mod.interface.txt" || cat "$tmp/$mod.interface.txt"
+    fi
+  fi
 done
 exit "$status"
