@@ -1612,6 +1612,62 @@ constructing a section. These costs concern only the action on circle
 labels. They do not classify the induced maps of
 all ambient homeomorphisms that can also change the parametrizations.
 
+## What do complexity controls measure?
+
+### SAT padding separates marks from satisfiability
+
+For a CNF `F`, add two fresh variables per pair, with one clause requiring
+at least one variable to be true and a second requiring at least one to
+be false. [SATPadding.lean](SATPadding.lean) proves that this adds
+exactly `2 * k` clauses, preserves satisfiability, and gives an
+equivalence between padded models and old models equipped with `k`
+Boolean orientations. Its Boolean clause checker agrees with the
+semantics. A supplied old assignment extends by using a fixed
+orientation, and restriction recovers the old assignment.
+
+The admitted automorphisms swap the two variables in each pair
+independently and fix every old variable. Each padded-model orbit has
+size `2^k`. On satisfiable inputs, an equivariant decoder with width
+`b` exists exactly when `k ≤ b`, even without any finiteness premise
+on the old model space. A named alphabet of orientations attains the
+bound once an old model is supplied. The mark bound measures
+the cost of respecting these swaps. The proof preserves the original
+decision question and imposes no running-time bound on its solver.
+
+### Ranked marks cost more on parallel branches
+
+[RankedBranches.lean](RankedBranches.lean) builds the directed graph with
+edges from the source to each of `m` middle vertices and from each
+middle vertex to the target. Its source-to-target walks are in
+bijection with the middle vertices. For `m > 0`, the affirmative
+verdict has zero mark cost. A branch name has exact minimum width
+`Nat.clog 2 m`. A full ranking is a bijection from slots to branches
+and has exact minimum width `Nat.clog 2 m.factorial`. The decoder
+chooses the branch in its first slot. A policy authorizing every
+vertex as a mark is infeasible for `m > 1`, at any width. Marking the
+source leaves every permutation of the branches intact. The
+four-branch control checks the two-bit and five-bit thresholds and the
+endpoint obstruction.
+
+### The same pigeonhole formula can require different evidence budgets
+
+[PigeonholeControl.lean](PigeonholeControl.lean) encodes `n + 1` pigeons
+and `n` holes in CNF. Each pigeon must occupy a hole, and each unordered
+pair of pigeons is barred from sharing a hole. Lean checks that this
+CNF encodes the negation of the totality-implies-collision tautology.
+It proves unsatisfiability by extracting an injection from a putative
+model and checks the two resolution steps for the two-pigeon, one-hole
+instance.
+
+The proof-format comparison uses a common length budget. An accepted
+Frege proof within the budget and a resolution lower bound above it
+give opposite admission results for the same formula.
+`comparison_at_budget` takes those bounds as explicit hypotheses.
+For the classical asymptotic control, Haken proved the exponential
+resolution lower bound, and Buss gave polynomial-size Frege proofs
+of the propositional pigeonhole principle. Those results are external
+to this Lean development. [Haken (1985)](https://doi.org/10.1016/0304-3975(85)90144-6) · [Buss (1987)](https://mathweb.ucsd.edu/~sbuss/ResearchWeb/php_PolyFrege/)
+
 ## What the audit shows
 
 The original executable fragment started from [#3 at 80823d7](https://github.com/larsbx/axiom-of-effective-choice/commit/80823d7f7342e4037462d83ac75901630777f763). The Lean 4.36.0 and Mathlib pins are unchanged. The old 56 declarations retain their receipts.
@@ -1874,11 +1930,26 @@ The five planar modules add **96 entries**, bringing the total to
 | [Induced homology and winding](planar-homology-axiom-audit.txt) | 23 |
 | [Additive sections and selection costs](planar-cost-axiom-audit.txt) | 16 |
 
+
+### Complexity controls audit
+
+The three fixtures add **51 entries**, bringing the total to **1,769
+entries across 111 audits**. They use only the existing Lean axioms
+`propext`, `Classical.choice` and `Quot.sound` where listed. The published
+proof-size bounds are hypotheses of the comparison theorem, with no
+new axioms.
+
+| Receipt | Entries |
+|---|---:|
+| [SAT padding](sat-padding-axiom-audit.txt) | 15 |
+| [Ranked branches](ranked-branches-axiom-audit.txt) | 24 |
+| [Pigeonhole control](pigeonhole-control-axiom-audit.txt) | 12 |
+
 ### Ambient permutation audit
 
-The four modules add **41 entries**, bringing the total to **1,759
-entries across 112 audits**. The new entries use only `propext`,
-`Classical.choice` and `Quot.sound`. The pins and all 108 earlier
+The four modules add **41 entries**, bringing the total to **1,810
+entries across 115 audits**. The new entries use only `propext`,
+`Classical.choice` and `Quot.sound`. The pins and all 111 earlier
 receipts are unchanged.
 
 | Receipt | Entries |

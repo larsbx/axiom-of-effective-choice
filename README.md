@@ -254,14 +254,15 @@ The original exact-root extension covers 83 project declarations and five standa
 library probes. Separate fixtures cover the polynomial coverage extension. The older 41 core and 15 complex receipts are unchanged.
 See the [audit table](DISTILLATION.md#what-the-audit-shows) for the dependency breakdown.
 
-The 112 receipts cover 1,759 entries, including 72 for the accelerator,
+The 115 receipts cover 1,810 entries, including 72 for the accelerator,
 115 for the adaptive generator, 76 for single-evaluation recovery, 125
 for the bit-bounded generator, 36 for quantitative symmetry, 31 for authorized marking,
 72 for supplier authority and finite decoding, 169 for cardinal information and impossibility,
 247 for singular homology and additive sections, 109 for the geometric
 comparison and information cost, 22 for finite fillings and their limits,
 117 for the proof of injectivity, 122 for the categorical comparison,
-96 for the planar comparison and 41 for ambient permutations and their costs.
+96 for the planar comparison, 51 for the complexity controls and 41 for
+ambient permutations and their costs.
 The 75 coverage entries
 include 14 generated verdicts, 12 successful coverage checks and 14 controls.
 Use `python check_coverage.py` for an additional exact-arithmetic cross-check
