@@ -1,0 +1,35 @@
+'AEC.Complexity.SAT.Clock.appendTimed' does not depend on any axioms
+'AEC.Complexity.SAT.Clock.appendTimed_spec' depends on axioms: [propext]
+'AEC.Complexity.SAT.Clock.pair' does not depend on any axioms
+'AEC.Complexity.SAT.Clock.fresh' does not depend on any axioms
+'AEC.Complexity.SAT.Clock.fresh_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Clock.fresh_clause' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Clock.fresh_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Clock.constructPadding' does not depend on any axioms
+'AEC.Complexity.SAT.Clock.constructPadding_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Clock.padRaw' does not depend on any axioms
+'AEC.Complexity.SAT.Clock.padRaw_output' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Clock.padRaw_rejects' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Clock.padRaw_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Clock.padding_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Clock.padding_wellFormed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Clock.fresh_satisfies' depends on axioms: [propext, Quot.sound]
+'AEC.Complexity.SAT.Clock.padding_transport' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Clock.extend' does not depend on any axioms
+'AEC.Complexity.SAT.Clock.padding_models' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Clock.exists_certificate_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Clock.padding_certificates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Clock.padding_preserves_on_all_inputs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Clock.writeNat' does not depend on any axioms
+'AEC.Complexity.SAT.Clock.writeNat_spec' depends on axioms: [propext, Quot.sound]
+'AEC.Complexity.SAT.Clock.writeLiteral' does not depend on any axioms
+'AEC.Complexity.SAT.Clock.writeLiteral_spec' depends on axioms: [propext, Quot.sound]
+'AEC.Complexity.SAT.Clock.writeList' does not depend on any axioms
+'AEC.Complexity.SAT.Clock.writeList_spec' depends on axioms: [propext, Quot.sound]
+'AEC.Complexity.SAT.Clock.serialize' does not depend on any axioms
+'AEC.Complexity.SAT.Clock.serialize_spec' depends on axioms: [propext, Quot.sound]
+'AEC.Complexity.SAT.Clock.padding_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Clock.padWire' does not depend on any axioms
+'AEC.Complexity.SAT.Clock.padWire_output' depends on axioms: [propext]
+'AEC.Complexity.SAT.Clock.padWire_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Clock.clock_controls' does not depend on any axioms

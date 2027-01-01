@@ -1634,6 +1634,45 @@ bound once an old model is supplied. The mark bound measures
 the cost of respecting these swaps. The proof preserves the original
 decision question and imposes no running-time bound on its solver.
 
+### How long do the concrete SAT checker and padding reduction take?
+
+[SATCheckerClock.lean](SATCheckerClock.lean) uses a raw CNF tree with a
+declared variable count, zero-based unary indices, and Boolean signs.
+The proposed assignment is a linked list of bits. Every raw formula
+and certificate has a run, including out-of-range references and
+certificates of the wrong length. The length check stops when the
+header ends, after checking whether the certificate ends at that
+position. Literal lookup consumes one index successor per list step.
+
+Write `s` for the formula's unary encoding size. It includes a header
+of length `n + 1`, an index and sign for each literal, and a marker for
+each list cell and end. Lean proves the following bounds on abstract
+constructor transitions.
+
+| Routine | Time bound on every input |
+|---|---|
+| Check a certificate | `2*s + 3` |
+| Validate and build the padded tree with `k` fresh pairs | `2*s + 20*k + 4` |
+| Validate, pad, and write the resulting bits | `3*s + 22*k + 2*k*(2*(n + 2*k) + 8) + 5` |
+
+The checker accepts exactly when the assignment has the declared
+length, all references are in range, and every clause is true.
+For accepted pairs, the assignment length is at most `s`, the
+auxiliary evidence length is zero, and the checking time fits the
+resource grade from [ComplexityResources.lean](ComplexityResources.lean).
+
+[SATPaddingClock.lean](SATPaddingClock.lean) rejects malformed formulas
+and gives a well-formed formula with `n + 2*k` variables and `2*k`
+extra clauses on every valid formula. Its interleaved clause order
+imposes the same constraints as the abstract padding theorem.
+A checked satisfying certificate exists after padding exactly when one
+existed before padding. The tree clock uses shared unary tails.
+The separate bit writer charges every emitted bit and its proof bounds
+the entire output, so the last bound includes copying the formula and
+writing the fresh indices. These are clock theorems for the stated
+unary tree and bit-list model. Uniform witness generation for general
+SAT remains open.
+
 ### Ranked marks cost more on parallel branches
 
 [RankedBranches.lean](RankedBranches.lean) builds the directed graph with
@@ -1725,7 +1764,7 @@ serves every prefix.
 
 | Problem | Current interface and remaining obligation |
 |---|---|
-| P vs. NP | A checked witness and a uniform producer have distinct bounds. To apply the grade to SAT, connect the encoded checker and a machine model to a global clock on all inputs. |
+| P vs. NP | The unary SAT checker and padding reduction have clocks on all raw inputs. Uniform witness generation remains the open obligation, with any transfer to a different encoding requiring its own cost correspondence. |
 | NP vs. coNP | The pigeonhole formats now embed into the length and checking budgets. The known proof-size comparison supplies premises for one family. A class-level claim needs a sound, complete proof system for arbitrary tautologies and a bound on all shortest proofs. |
 | P vs. BPP | Shared finite advice and uniform advice generation have distinct obligations. To transfer the finite result, model amplification and use the tape count and error estimates for a program family. |
 | VP vs. VNP | Size-indexed descriptions fit the nonuniform pattern. The next adapter needs an arithmetic circuit semantics over a fixed field, gate count and exact polynomial correctness. |
@@ -2067,3 +2106,16 @@ subgroup and the available marks are part of the specification.
 
 The [roadmap](ROADMAP.md) pins the comparison sources and gives an evidence
 criterion for each of these questions.
+
+
+### SAT clock audit
+
+The checker and padding fixtures add **73 entries**, bringing the
+total to **1,937 entries across 120 audits**. The audit covers the
+constructor clocks, the raw rejection paths, and the link from the
+concrete padding formula back to the abstract reduction.
+
+| Receipt | Entries |
+|---|---:|
+| [Raw SAT certificate checking](sat-checker-clock-axiom-audit.txt) | 38 |
+| [Padding and output serialization](sat-padding-clock-axiom-audit.txt) | 35 |

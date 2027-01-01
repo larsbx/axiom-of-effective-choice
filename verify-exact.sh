@@ -23,6 +23,8 @@ audit PigeonholeControl pigeonhole-control-axiom-audit.txt
 audit ComplexityResources complexity-resources-axiom-audit.txt
 audit FiniteAdvice finite-advice-axiom-audit.txt
 audit ComplexityResourceControls complexity-resource-controls-axiom-audit.txt
+audit SATCheckerClock sat-checker-clock-axiom-audit.txt
+audit SATPaddingClock sat-padding-clock-axiom-audit.txt
 audit FiniteDecoder finite-decoder-axiom-audit.txt
 audit Supplier supplier-axiom-audit.txt
 audit SupplierControls supplier-controls-axiom-audit.txt
