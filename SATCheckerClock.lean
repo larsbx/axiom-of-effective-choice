@@ -16,7 +16,7 @@ structure Timed (α : Type) where
 
 /-- A raw formula may mention indices outside its declared variable count. -/
 structure Raw where
-  variables : ℕ
+  varCount : ℕ
   clauses : CNF Nat
 
 def literalSize (l : Literal Nat) : ℕ := l.1 + 2
@@ -28,15 +28,15 @@ def listSize (weight : α → ℕ) : List α → ℕ
 abbrev clauseSize := listSize literalSize
 abbrev formulaSize := listSize clauseSize
 
-def Raw.size (f : Raw) : ℕ := f.variables + 1 + formulaSize f.clauses
+def Raw.size (f : Raw) : ℕ := f.varCount + 1 + formulaSize f.clauses
 
 def Raw.WellFormed (f : Raw) : Prop :=
-  ∀ c ∈ f.clauses, ∀ l ∈ c, l.1 < f.variables
+  ∀ c ∈ f.clauses, ∀ l ∈ c, l.1 < f.varCount
 
 theorem list_length_le_size (weight : α → ℕ) (xs : List α) :
     xs.length ≤ listSize weight xs := by
   induction xs with
-  | nil => decide
+  | nil => exact Nat.zero_le _
   | cons x xs ih => simp only [List.length_cons, listSize]; omega
 
 theorem listSize_append (weight : α → ℕ) (xs ys : List α) :
@@ -81,7 +81,7 @@ theorem scan_time (test : α → Timed Bool) (combine : Bool → Bool → Bool) 
     (weight : α → ℕ) (xs : List α) (h : ∀ x ∈ xs, (test x).time ≤ weight x) :
     (scan test combine zero xs).time ≤ listSize weight xs := by
   induction xs with
-  | nil => decide
+  | nil => exact le_rfl
   | cons x xs ih =>
     have hx := h x (List.mem_cons_self)
     have rest := ih (fun y hy => h y (List.mem_cons_of_mem _ hy))
@@ -101,14 +101,14 @@ theorem ltIndex_output (i n : ℕ) : (ltIndex i n).output = true ↔ i < n := by
 
 theorem ltIndex_time (i n : ℕ) : (ltIndex i n).time ≤ i + 1 := by
   induction i generalizing n with
-  | zero => cases n <;> decide
+  | zero => cases n <;> exact le_rfl
   | succ i ih =>
     cases n with
     | zero => simp [ltIndex]
     | succ n => simpa only [ltIndex, Nat.succ_eq_add_one] using Nat.add_le_add_right (ih n) 1
 
 def validate (f : Raw) : Timed Bool :=
-  scan (scan (fun l : Literal Nat => ltIndex l.1 f.variables) (· && ·) true) (· && ·) true
+  scan (scan (fun l : Literal Nat => ltIndex l.1 f.varCount) (· && ·) true) (· && ·) true
     f.clauses
 
 theorem validate_iff (f : Raw) : (validate f).output = true ↔ f.WellFormed := by
@@ -119,7 +119,7 @@ theorem validate_time (f : Raw) : (validate f).time ≤ formulaSize f.clauses :=
   intro c _
   apply scan_time
   intro l _
-  exact (ltIndex_time l.1 f.variables).trans (by unfold literalSize; omega)
+  exact (ltIndex_time l.1 f.varCount).trans (by unfold literalSize; omega)
 
 /-- When the header is exhausted, inspect whether the certificate ends there. -/
 def lengthMatches : ℕ → List Bool → Timed Bool
@@ -137,7 +137,7 @@ theorem lengthMatches_output (n : ℕ) (xs : List Bool) :
 theorem lengthMatches_time (n : ℕ) (xs : List Bool) :
     (lengthMatches n xs).time ≤ n + 1 := by
   induction n generalizing xs with
-  | zero => cases xs <;> decide
+  | zero => cases xs <;> exact le_rfl
   | succ n ih =>
     cases xs with
     | nil => simp [lengthMatches]
@@ -156,7 +156,7 @@ theorem seek_output (i : ℕ) (xs : List Bool) : (seek i xs).output = xs[i]? := 
 
 theorem seek_time (i : ℕ) (xs : List Bool) : (seek i xs).time ≤ i + 1 := by
   induction i generalizing xs with
-  | zero => cases xs <;> decide
+  | zero => cases xs <;> exact le_rfl
   | succ i ih =>
     cases xs with
     | nil => simp [seek]
@@ -175,7 +175,7 @@ theorem testLiteral_output (a : List Bool) (l : Literal Nat) (h : l.1 < a.length
 def evaluate (f : Raw) (a : List Bool) : Timed Bool :=
   scan (scan (testLiteral a) (· || ·) false) (· && ·) true f.clauses
 
-theorem evaluate_iff (f : Raw) (a : List Bool) (wf : f.WellFormed) (len : a.length = f.variables) :
+theorem evaluate_iff (f : Raw) (a : List Bool) (wf : f.WellFormed) (len : a.length = f.varCount) :
     (evaluate f a).output = true ↔ Satisfies f.clauses (valuation a) := by
   simp only [evaluate, scan_all, scan_any, List.all_eq_true, List.any_eq_true, Satisfies]
   exact forall₂_congr fun c hc => exists_congr fun l => and_congr_right fun hl =>
@@ -189,7 +189,7 @@ theorem evaluate_time (f : Raw) (a : List Bool) : (evaluate f a).time ≤ formul
   exact Nat.add_le_add_right (seek_time l.1 a) 1
 
 def checkRaw (f : Raw) (a : List Bool) : Timed Bool :=
-  let len := lengthMatches f.variables a
+  let len := lengthMatches f.varCount a
   if len.output then
     let valid := validate f
     let truth := evaluate f a
@@ -199,30 +199,30 @@ def checkRaw (f : Raw) (a : List Bool) : Timed Bool :=
 
 theorem checkRaw_iff (f : Raw) (a : List Bool) :
     (checkRaw f a).output = true ↔
-      a.length = f.variables ∧ f.WellFormed ∧ Satisfies f.clauses (valuation a) := by
-  unfold checkRaw
+      a.length = f.varCount ∧ f.WellFormed ∧ Satisfies f.clauses (valuation a) := by
+  dsimp only [checkRaw]
   split
   next h =>
-    have len := (lengthMatches_output f.variables a).mp h
+    have len := (lengthMatches_output f.varCount a).mp h
     simp only [Bool.and_eq_true, validate_iff, len, true_and]
     exact and_congr_right fun wf => evaluate_iff f a wf len
   next h =>
-    simp [(lengthMatches_output f.variables a).not.mp h]
+    simp [(lengthMatches_output f.varCount a).not.mp h]
 
 /-- The clock also bounds unsatisfiable formulae, bad references and certificates
 of any length, given the raw formula and the already-present certificate spine. -/
 theorem checkRaw_time (f : Raw) (a : List Bool) : (checkRaw f a).time ≤ 2 * f.size + 3 := by
-  have hl := lengthMatches_time f.variables a
+  have hl := lengthMatches_time f.varCount a
   have hv := validate_time f
   have he := evaluate_time f a
-  unfold checkRaw Raw.size
+  dsimp only [checkRaw, Raw.size]
   split <;> dsimp <;> omega
 
 def problem : Problem where
   Code := Raw
   WF := Raw.WellFormed
   Witness _ := List Bool
-  Eligible f a := a.length = f.1.variables ∧ Satisfies f.1.clauses (valuation a)
+  Eligible f a := a.length = f.1.varCount ∧ Satisfies f.1.clauses (valuation a)
   Forbidden _ _ := False
   Evidence _ _ := Unit
   verify f a _ := (checkRaw f.1 a).output
@@ -241,7 +241,7 @@ def budget : EvidenceBudget := ⟨id, fun _ => 0, fun n => 2 * n + 3⟩
 theorem certificate_budget (f : problem.Input) (z : Fiber problem f) :
     budget.accepts encoding f z := by
   have len := ((checkRaw_iff f.1 z.1).mp z.2.accepted).1
-  exact ⟨len.le.trans (by change f.1.variables ≤ f.1.size; unfold Raw.size; omega),
+  exact ⟨len.le.trans (by change f.1.varCount ≤ f.1.size; unfold Raw.size; omega),
     Nat.le_refl _, checkRaw_time f.1 z.1⟩
 
 end AEC.Complexity.SAT.Clock

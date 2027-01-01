@@ -67,16 +67,16 @@ theorem fresh_size (next k : ℕ) :
   rwa [(fresh_spec next k).2.1, coeff] at bound
 
 def constructPadding (f : Raw) (k : ℕ) : Timed Raw :=
-  let extra := fresh f.variables k
+  let extra := fresh f.varCount k
   let clauses := appendTimed f.clauses extra.output.2
   ⟨⟨extra.output.1, clauses.output⟩, extra.time + clauses.time + 1⟩
 
 theorem constructPadding_spec (f : Raw) (k : ℕ) :
-    (constructPadding f k).output.variables = f.variables + 2 * k ∧
-    (constructPadding f k).output.clauses = f.clauses ++ (fresh f.variables k).output.2 ∧
+    (constructPadding f k).output.varCount = f.varCount + 2 * k ∧
+    (constructPadding f k).output.clauses = f.clauses ++ (fresh f.varCount k).output.2 ∧
     (constructPadding f k).time = 9 * k + f.clauses.length + 3 := by
-  obtain ⟨header, _, time⟩ := fresh_spec f.variables k
-  obtain ⟨clauses, appendTime⟩ := appendTimed_spec f.clauses (fresh f.variables k).output.2
+  obtain ⟨header, _, time⟩ := fresh_spec f.varCount k
+  obtain ⟨clauses, appendTime⟩ := appendTimed_spec f.clauses (fresh f.varCount k).output.2
   simp only [constructPadding, header, clauses, time, appendTime]
   omega
 
@@ -90,26 +90,26 @@ def padRaw (f : Raw) (k : ℕ) : Timed (Option Raw) :=
 
 theorem padRaw_output (f : Raw) (k : ℕ) (out : Raw) :
     (padRaw f k).output = some out ↔ f.WellFormed ∧ out = (constructPadding f k).output := by
-  unfold padRaw
+  dsimp only [padRaw]
   split <;> simp_all [validate_iff, eq_comm]
 
 theorem padRaw_rejects (f : Raw) (k : ℕ) :
     (padRaw f k).output = none ↔ ¬ f.WellFormed := by
-  unfold padRaw
+  dsimp only [padRaw]
   split <;> simp_all [validate_iff]
 
 theorem padRaw_time (f : Raw) (k : ℕ) : (padRaw f k).time ≤ 2 * f.size + 9 * k + 4 := by
   have hv := validate_time f
   have ht := (constructPadding_spec f k).2.2
   have hl := list_length_le_size clauseSize f.clauses
-  unfold padRaw Raw.size
+  dsimp only [padRaw, Raw.size]
   split <;> dsimp <;> omega
 
 theorem padding_count (f : Raw) (k : ℕ) (out : Raw) (h : (padRaw f k).output = some out) :
-    out.variables = f.variables + 2 * k ∧ out.clauses.length = f.clauses.length + 2 * k := by
+    out.varCount = f.varCount + 2 * k ∧ out.clauses.length = f.clauses.length + 2 * k := by
   obtain ⟨_, rfl⟩ := (padRaw_output f k out).mp h
   obtain ⟨header, clauses, _⟩ := constructPadding_spec f k
-  simp [header, clauses, (fresh_spec f.variables k).2.1]
+  simp [header, clauses, (fresh_spec f.varCount k).2.1]
 
 theorem padding_wellFormed (f : Raw) (k : ℕ) (out : Raw) (h : (padRaw f k).output = some out) :
     out.WellFormed := by
@@ -121,7 +121,7 @@ theorem padding_wellFormed (f : Raw) (k : ℕ) (out : Raw) (h : (padRaw f k).out
   rcases hc with hc | hc
   · have := wf c hc l hl
     omega
-  · exact (fresh_clause f.variables k hc).2 l hl
+  · exact (fresh_clause f.varCount k hc).2 l hl
 
 private theorem satisfies_append (F G : CNF Nat) (a : Nat → Bool) :
     Satisfies (F ++ G) a ↔ Satisfies F a ∧ Satisfies G a := by
@@ -150,9 +150,11 @@ theorem fresh_satisfies (n k : ℕ) (a : Nat → Bool) :
   | succ k ih =>
     simp only [fresh, satisfies_cons, ← and_assoc, pair_satisfies, ih]
     constructor
-    · rintro ⟨first, rest⟩ (i | i) hi
-      · simpa using first
-      · have h := rest i (by omega)
+    · rintro ⟨first, rest⟩ i hi
+      cases i with
+      | zero => simpa using first
+      | succ i =>
+        have h := rest i (by omega)
         have eq : n + 2 + 2 * i = n + 2 * (i + 1) := by omega
         simpa only [eq] using h
     · intro all
@@ -166,7 +168,7 @@ theorem padding_transport (f : Raw) (k : ℕ) (out : Raw)
     (h : (padRaw f k).output = some out) (a : Nat → Bool) :
     Satisfies out.clauses a ↔
       Satisfies (pad f.clauses k)
-        (Sum.elim a (fun (i, side) => a (f.variables + 2 * i.val + if side then 1 else 0))) := by
+        (Sum.elim a (fun (i, side) => a (f.varCount + 2 * i.val + if side then 1 else 0))) := by
   obtain ⟨_, rfl⟩ := (padRaw_output f k out).mp h
   rw [(constructPadding_spec f k).2.1, satisfies_append, fresh_satisfies, satisfies_pad_iff]
   refine and_congr_right' ?_
@@ -188,16 +190,16 @@ theorem padding_models (f : Raw) (k : ℕ) (out : Raw) (h : (padRaw f k).output 
   · rintro ⟨⟨a, ht⟩⟩
     exact ⟨⟨a, ((satisfies_append _ _ a).mp ht).1⟩⟩
   · rintro ⟨⟨a, ht⟩⟩
-    refine ⟨⟨extend f.variables a, (satisfies_append _ _ _).mpr ⟨?_, ?_⟩⟩⟩
+    refine ⟨⟨extend f.varCount a, (satisfies_append _ _ _).mpr ⟨?_, ?_⟩⟩⟩
     · intro c hc
       obtain ⟨l, hl, he⟩ := ht c hc
       exact ⟨l, hl, by simp [extend, wf c hc l hl, he]⟩
-    · apply (fresh_satisfies f.variables k _).mpr
+    · apply (fresh_satisfies f.varCount k _).mpr
       intro i _
-      have h₀ : ¬ f.variables + 2 * i < f.variables := by omega
-      have h₁ : ¬ f.variables + 2 * i + 1 < f.variables := by omega
-      have even : (f.variables + 2 * i - f.variables) % 2 = 0 := by omega
-      have odd : (f.variables + 2 * i + 1 - f.variables) % 2 = 1 := by omega
+      have h₀ : ¬ f.varCount + 2 * i < f.varCount := by omega
+      have h₁ : ¬ f.varCount + 2 * i + 1 < f.varCount := by omega
+      have even : (f.varCount + 2 * i - f.varCount) % 2 = 0 := by omega
+      have odd : (f.varCount + 2 * i + 1 - f.varCount) % 2 = 1 := by omega
       simp [extend, h₀, h₁, even, odd]
 
 /-- A satisfying interpretation restricts to a certificate of the declared length. -/
@@ -207,8 +209,8 @@ theorem exists_certificate_iff (f : Raw) (wf : f.WellFormed) :
   · rintro ⟨a, h⟩
     exact ⟨⟨valuation a, ((checkRaw_iff f a).mp h).2.2⟩⟩
   · rintro ⟨⟨v, hv⟩⟩
-    let a := List.ofFn (fun i : Fin f.variables => v i)
-    have len : a.length = f.variables := List.length_ofFn
+    let a := List.ofFn (fun i : Fin f.varCount => v i)
+    have len : a.length = f.varCount := List.length_ofFn
     refine ⟨a, (checkRaw_iff f a).mpr ⟨len, wf, ?_⟩⟩
     intro c hc
     obtain ⟨l, hl, h⟩ := hv c hc
@@ -220,6 +222,19 @@ theorem padding_certificates (f : Raw) (k : ℕ) (out : Raw)
     (∃ a, (checkRaw out a).output = true) ↔ (∃ a, (checkRaw f a).output = true) :=
   (exists_certificate_iff out (padding_wellFormed f k out h)).trans
     ((padding_models f k out h).trans ((exists_certificate_iff f ((padRaw_output f k out).mp h).1).symm))
+
+theorem padding_preserves_on_all_inputs (f : Raw) (k : ℕ) :
+    (∃ a, (checkRaw f a).output = true) ↔
+      ∃ out a, (padRaw f k).output = some out ∧ (checkRaw out a).output = true := by
+  constructor
+  · rintro ⟨a, ha⟩
+    have wf := ((checkRaw_iff f a).mp ha).2.1
+    let out := (constructPadding f k).output
+    have emits := (padRaw_output f k out).mpr ⟨wf, rfl⟩
+    obtain ⟨b, hb⟩ := (padding_certificates f k out emits).mpr ⟨a, ha⟩
+    exact ⟨out, b, emits, hb⟩
+  · rintro ⟨out, a, emits, ha⟩
+    exact (padding_certificates f k out emits).mp ⟨a, ha⟩
 
 /-- Prefix coding uses true for a successor or list cell, false for the end,
 and emits literal signs as individual bits. Each emission takes one step. -/
@@ -268,22 +283,22 @@ theorem writeList_spec (write : α → List Bool → Timed (List Bool)) (weight 
 
 def serialize (f : Raw) : Timed (List Bool) :=
   let body := writeList (writeList writeLiteral) f.clauses []
-  let header := writeNat f.variables body.output
+  let header := writeNat f.varCount body.output
   ⟨header.output, header.time + body.time⟩
 
 theorem serialize_spec (f : Raw) :
     (serialize f).output.length = f.size ∧ (serialize f).time = f.size := by
   have body := writeList_spec (writeList writeLiteral) clauseSize
     (writeList_spec writeLiteral literalSize writeLiteral_spec) f.clauses []
-  have header := writeNat_spec f.variables (writeList (writeList writeLiteral) f.clauses []).output
+  have header := writeNat_spec f.varCount (writeList (writeList writeLiteral) f.clauses []).output
   simp [serialize, Raw.size, body.1, body.2, header.1, header.2]
 
 theorem padding_size (f : Raw) (k : ℕ) (out : Raw) (h : (padRaw f k).output = some out) :
-    out.size ≤ f.size + 2 * k + 2 * k * (2 * (f.variables + 2 * k) + 8) := by
+    out.size ≤ f.size + 2 * k + 2 * k * (2 * (f.varCount + 2 * k) + 8) := by
   obtain ⟨_, rfl⟩ := (padRaw_output f k out).mp h
   obtain ⟨header, clauses, _⟩ := constructPadding_spec f k
-  have combine := listSize_append clauseSize f.clauses (fresh f.variables k).output.2
-  have bound := fresh_size f.variables k
+  have combine := listSize_append clauseSize f.clauses (fresh f.varCount k).output.2
+  have bound := fresh_size f.varCount k
   unfold Raw.size
   rw [header, clauses]
   omega
@@ -298,14 +313,14 @@ def padWire (f : Raw) (k : ℕ) : Timed (Option (List Bool)) :=
 
 theorem padWire_output (f : Raw) (k : ℕ) :
     (padWire f k).output = (padRaw f k).output.map (fun out => (serialize out).output) := by
-  unfold padWire
+  dsimp only [padWire]
   split <;> rfl
 
 /-- The full reduction clock includes serialization, with no well-formedness premise. -/
 theorem padWire_time (f : Raw) (k : ℕ) :
-    (padWire f k).time ≤ 3 * f.size + 11 * k + 2 * k * (2 * (f.variables + 2 * k) + 8) + 5 := by
+    (padWire f k).time ≤ 3 * f.size + 11 * k + 2 * k * (2 * (f.varCount + 2 * k) + 8) + 5 := by
   have t := padRaw_time f k
-  unfold padWire
+  dsimp only [padWire]
   split
   · dsimp
     omega
@@ -344,6 +359,7 @@ end AEC.Complexity.SAT.Clock
 #print axioms AEC.Complexity.SAT.Clock.padding_models
 #print axioms AEC.Complexity.SAT.Clock.exists_certificate_iff
 #print axioms AEC.Complexity.SAT.Clock.padding_certificates
+#print axioms AEC.Complexity.SAT.Clock.padding_preserves_on_all_inputs
 #print axioms AEC.Complexity.SAT.Clock.writeNat
 #print axioms AEC.Complexity.SAT.Clock.writeNat_spec
 #print axioms AEC.Complexity.SAT.Clock.writeLiteral
