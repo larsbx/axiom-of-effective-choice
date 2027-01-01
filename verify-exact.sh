@@ -78,6 +78,11 @@ audit ReducedComparison reduced-comparison-axiom-audit.txt
 audit CategoricalOne categorical-one-axiom-audit.txt
 audit CategoricalEarring categorical-earring-axiom-audit.txt
 audit CategoricalCost categorical-cost-axiom-audit.txt
+audit PlanarCircles planar-circles-axiom-audit.txt
+audit PlanarEarring planar-earring-axiom-audit.txt
+audit PlanarActions planar-actions-axiom-audit.txt
+audit PlanarHomology planar-homology-axiom-audit.txt
+audit PlanarCost planar-cost-axiom-audit.txt
 audit ComplexAEC complex-axiom-audit.txt
 audit ExactKernel kernel-axiom-audit.txt
 audit ExactAEC exact-axiom-audit.txt
