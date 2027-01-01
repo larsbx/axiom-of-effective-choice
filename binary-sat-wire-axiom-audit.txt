@@ -1,0 +1,32 @@
+'AEC.Complexity.SAT.Binary.value' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.Formula' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.Formula.denote' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.bitWriter' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.wordSize_eq' depends on axioms: [propext, Quot.sound]
+'AEC.Complexity.SAT.Binary.wordWriter_spec' depends on axioms: [propext, Quot.sound]
+'AEC.Complexity.SAT.Binary.literalWriter' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.literalSize' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.literalWriter_spec' depends on axioms: [propext, Quot.sound]
+'AEC.Complexity.SAT.Binary.Formula.size' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.writeFormula' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.writeFormula_spec' depends on axioms: [propext, Quot.sound]
+'AEC.Complexity.SAT.Binary.Parsed' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.readBit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.readPair' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.readList' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Reads' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.Decodes' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.writePair' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.readPair_reads' depends on axioms: [propext, Quot.sound]
+'AEC.Complexity.SAT.Binary.readPair_decodes' depends on axioms: [propext]
+'AEC.Complexity.SAT.Binary.readList_reads' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.readList_decodes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.ReadClock' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.readBit_clock' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.readPair_clock' depends on axioms: [propext, Quot.sound]
+'AEC.Complexity.SAT.Binary.readList_clock' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.readFormula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.parse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.parse_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.parse_roundtrip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.parse_sound' depends on axioms: [propext, Classical.choice, Quot.sound]

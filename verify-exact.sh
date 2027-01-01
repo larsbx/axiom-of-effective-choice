@@ -25,6 +25,10 @@ audit FiniteAdvice finite-advice-axiom-audit.txt
 audit ComplexityResourceControls complexity-resource-controls-axiom-audit.txt
 audit SATCheckerClock sat-checker-clock-axiom-audit.txt
 audit SATPaddingClock sat-padding-clock-axiom-audit.txt
+audit BinarySATWire binary-sat-wire-axiom-audit.txt
+audit BinarySATArithmetic binary-sat-arithmetic-axiom-audit.txt
+audit BinarySATChecker binary-sat-checker-axiom-audit.txt
+audit BinarySATPadding binary-sat-padding-axiom-audit.txt
 audit FiniteDecoder finite-decoder-axiom-audit.txt
 audit Supplier supplier-axiom-audit.txt
 audit SupplierControls supplier-controls-axiom-audit.txt

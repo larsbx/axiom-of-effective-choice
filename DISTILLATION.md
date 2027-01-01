@@ -1673,6 +1673,46 @@ writing the fresh indices. These are clock theorems for the stated
 unary tree and bit-list model. Uniform witness generation for general
 SAT remains open.
 
+### What changes when SAT integers use binary notation?
+
+[BinarySATWire.lean](BinarySATWire.lean) writes the declared variable
+count and each reference as a little-endian word. Each digit is preceded
+by a one bit and a zero terminates the word. A literal has a separate
+sign bit. Clauses and the outer formula use one bit per list cell and a
+zero at the end. Zero extensions are legal encodings and the parser
+preserves them. It rejects truncated fields and trailing data. Lean
+proves both directions of the encoding contract. Parsing a writer's
+output returns the original tree, and every accepted input is the
+writer's output for the parsed tree.
+
+Let `s` be the input wire length, `m` the separately supplied certificate
+length, and `k` the number of requested fresh pairs. One request cell is
+supplied for each pair. Lean proves the following clocks with no premise
+on the input bits.
+
+| Operation | Bit-step bound |
+|---|---|
+| Parse and require the end of the input | `s + 2` |
+| Parse and check a certificate | `s + (2*s + m + 1)*(s + m + 2) + 6` |
+| Parse, validate, pad, and write the output | `s*(s + 2) + 3*s + k*(2*(s + 2*k) + 23) + 4*k + 2*k*(4*(s + 2*k) + 8) + 8` |
+
+[BinarySATArithmetic.lean](BinarySATArithmetic.lean) compares words a
+bit at a time and proves the carry and borrow steps. The
+[checker](BinarySATChecker.lean) scans the supplied certificate while
+decrementing a binary address. Its clock is bounded by the certificate
+and address lengths even when the address denotes a very large number.
+The decoded natural numbers occur in the semantics and proofs.
+Execution uses the bit lists themselves.
+
+[BinarySATPadding.lean](BinarySATPadding.lean) generates fresh references
+by binary increments, validates references and charges every output
+bit. A malformed input has no accepted certificate and produces no
+padded output. On every input, having an accepted certificate is
+equivalent to the padding run returning an output with an accepted
+certificate. The clock counts primitive bit and list steps in the
+displayed model. Pair requests are explicit, so the input size includes
+the number of pairs the reduction must write.
+
 ### Ranked marks cost more on parallel branches
 
 [RankedBranches.lean](RankedBranches.lean) builds the directed graph with
@@ -1764,7 +1804,7 @@ serves every prefix.
 
 | Problem | Current interface and remaining obligation |
 |---|---|
-| P vs. NP | The unary SAT checker and padding reduction have clocks on all raw inputs. Uniform witness generation remains the open obligation, with any transfer to a different encoding requiring its own cost correspondence. |
+| P vs. NP | The unary and binary SAT checkers and padding reductions have clocks on all inputs of their respective models. Uniform witness generation remains open. |
 | NP vs. coNP | The pigeonhole formats now embed into the length and checking budgets. The known proof-size comparison supplies premises for one family. A class-level claim needs a sound, complete proof system for arbitrary tautologies and a bound on all shortest proofs. |
 | P vs. BPP | Shared finite advice and uniform advice generation have distinct obligations. To transfer the finite result, model amplification and use the tape count and error estimates for a program family. |
 | VP vs. VNP | Size-indexed descriptions fit the nonuniform pattern. The next adapter needs an arithmetic circuit semantics over a fixed field, gate count and exact polynomial correctness. |
@@ -2119,3 +2159,16 @@ concrete padding formula back to the abstract reduction.
 |---|---:|
 | [Raw SAT certificate checking](sat-checker-clock-axiom-audit.txt) | 38 |
 | [Padding and output serialization](sat-padding-clock-axiom-audit.txt) | 35 |
+
+### Binary SAT audit
+
+The four fixtures add **80 entries**, bringing the total to **2,017
+entries across 124 audits**. They cover the wire correspondence, bit
+arithmetic, certificate checking and serialization of padded formulas.
+
+| Receipt | Entries |
+|---|---:|
+| [Binary wire and parser](binary-sat-wire-axiom-audit.txt) | 32 |
+| [Bit arithmetic](binary-sat-arithmetic-axiom-audit.txt) | 14 |
+| [Binary certificate checker](binary-sat-checker-axiom-audit.txt) | 18 |
+| [Binary padding and controls](binary-sat-padding-axiom-audit.txt) | 16 |
