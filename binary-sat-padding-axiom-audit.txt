@@ -1,0 +1,16 @@
+'AEC.Complexity.SAT.Binary.fresh' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.decodeClauses' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.fresh_denote' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.fresh_width' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.fresh_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.fresh_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.construct' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.construct_denote' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.construct_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.padTree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.padTree_denote' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.padTree_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.pad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.pad_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.pad_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.binary_controls' depends on axioms: [propext, Classical.choice, Quot.sound]

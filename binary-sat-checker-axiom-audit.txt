@@ -1,0 +1,18 @@
+'AEC.Complexity.SAT.Binary.scan_scaled' depends on axioms: [propext, Quot.sound]
+'AEC.Complexity.SAT.Binary.validate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.validate_output' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.validate_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.checkLiteral' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.checkLiteral_output' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.evaluate' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.evaluate_output' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.evaluate_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.checkTree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.checkTree_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.count_width_le_size' depends on axioms: [propext, Quot.sound]
+'AEC.Complexity.SAT.Binary.cnfSize_le_size' depends on axioms: [propext, Quot.sound]
+'AEC.Complexity.SAT.Binary.checkTree_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.check' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.check_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.parse_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.check_time' depends on axioms: [propext, Classical.choice, Quot.sound]

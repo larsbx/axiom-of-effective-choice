@@ -252,8 +252,15 @@ theorem binary_controls :
     (pad [false, false, true] [()]).output = none := by
   have truncated : (parse [true]).output = none := by
     simp [parse, readFormula, readPair, readList, readBit]
+  have bit : Reads readBit bitWriter := fun _ _ => ⟨rfl, rfl⟩
+  have wirePrefix : Reads (readPair readWord readClauses)
+      (writePair wordWriter (writeList (writeList literalWriter))) :=
+    readPair_reads (readList_reads bit)
+      (readList_reads (readList_reads (readPair_reads (readList_reads bit) bit)))
+  have suffix : (readFormula [false, false, true]).rest = [true] :=
+    (wirePrefix ([], []) [true]).2
   have trailing : (parse [false, false, true]).output = none := by
-    simp [parse, readFormula, readPair, readList]
+    simp [parse, suffix]
   have written (f : Formula) (a : Bits) :
       (check (writeFormula f []).output a).output = (Clock.checkRaw f.denote a).output := by
     simp [check, parse_roundtrip, checkTree_correct]

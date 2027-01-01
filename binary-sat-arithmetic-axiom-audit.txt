@@ -1,0 +1,14 @@
+'AEC.Complexity.SAT.Binary.tieBit' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.lessWith' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.lessWith_output' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.lessWith_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.increment' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.increment_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.predecessor' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.predecessor_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.seek' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.seek_output' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.seek_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.exactLength' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.exactLength_output' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.exactLength_time' depends on axioms: [propext, Classical.choice, Quot.sound]
