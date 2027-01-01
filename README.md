@@ -35,6 +35,14 @@ minimum number of external marks is the continuum for both all-ones
 lifts and additive sections under circle permutations. See the
 [geometric proof and the separation argument](DISTILLATION.md#what-can-symmetry-rule-out-on-the-geometric-earring).
 
+[CategoricalOne.lean](CategoricalOne.lean) identifies the path presentation
+naturally with Mathlib’s integral singular homology functor in degree one.
+[CategoricalEarring.lean](CategoricalEarring.lean) connects this isomorphism
+to `integralEquiv` and computes winding by applying the functor to each
+circle projection. [CategoricalCost.lean](CategoricalCost.lean) transfers
+the additive splitting and both continuum thresholds to the categorical
+group. See the [proof and library interfaces](DISTILLATION.md#categorical-singular-homology-in-degree-one).
+
 ## Verification
 
 The module compiles on Lean 4.36.0 with warnings treated as errors. The [axiom audit](axiom-audit.txt) records the transitive dependencies of all 41 named declarations. Thirty-one have no axiom dependencies, including the 11 symmetry declarations. Nine use `propext`, with seven of those also using `Quot.sound`. Only `AEC.ZFCBoundary.ordinaryChoice_classical` uses `Classical.choice`. The equivalence with ordinary family choice uses the stated premises of its two implications.
@@ -232,13 +240,13 @@ The original exact-root extension covers 83 project declarations and five standa
 library probes. Separate fixtures cover the polynomial coverage extension. The older 41 core and 15 complex receipts are unchanged.
 See the [audit table](DISTILLATION.md#what-the-audit-shows) for the dependency breakdown.
 
-The 96 receipts cover 1,500 entries, including 72 for the accelerator,
+The 103 receipts cover 1,622 entries, including 72 for the accelerator,
 115 for the adaptive generator, 76 for single-evaluation recovery, 125
 for the bit-bounded generator, 36 for quantitative symmetry, 31 for authorized marking,
 72 for supplier authority and finite decoding, 169 for cardinal information and impossibility,
 247 for singular homology and additive sections, 109 for the geometric
 comparison and information cost, 22 for finite fillings and their limits,
-and 117 for the proof of injectivity. The 75 coverage entries
+117 for the proof of injectivity, and 122 for the categorical comparison. The 75 coverage entries
 include 14 generated verdicts, 12 successful coverage checks and 14 controls.
 Use `python check_coverage.py` for an additional exact-arithmetic cross-check
 on 50 targets. This optional check has no role in the Lean proof.

@@ -71,6 +71,13 @@ audit Noncrossing noncrossing-axiom-audit.txt
 audit TileProjection tile-projection-axiom-audit.txt
 audit ControlledDiagrams controlled-diagrams-axiom-audit.txt
 audit FullComparison full-comparison-axiom-audit.txt
+audit SimplexTriangle simplex-triangle-axiom-audit.txt
+audit IntegralChains integral-chains-axiom-audit.txt
+audit SingularFaces singular-faces-axiom-audit.txt
+audit ReducedComparison reduced-comparison-axiom-audit.txt
+audit CategoricalOne categorical-one-axiom-audit.txt
+audit CategoricalEarring categorical-earring-axiom-audit.txt
+audit CategoricalCost categorical-cost-axiom-audit.txt
 audit ComplexAEC complex-axiom-audit.txt
 audit ExactKernel kernel-axiom-audit.txt
 audit ExactAEC exact-axiom-audit.txt
