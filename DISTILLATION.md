@@ -1528,7 +1528,7 @@ This proves continuity of the inverse as well.
 proves that the homeomorphism for a permutation $g$ sends
 $z_i(t)$ to $z_{g(i)}(t)$. On circle $i$ its formula is multiplication
 by $r_{g(i)}/r_i$. This is a homeomorphism of the earring itself.
-No extension to an ambient homeomorphism of the plane is asserted.
+The [ambient extension question](#ambient-circle-permutations) imposes a further constraint.
 
 [PlanarHomology.lean](PlanarHomology.lean) applies Mathlib's integral
 singular homology functor to the homeomorphism and its inverse.
@@ -1548,6 +1548,69 @@ all circle permutations. The same obstruction holds for lifts of the
 all-ones sequence. Every orbit in either space has cardinality
 $\mathfrak c$. For both problems, `Fits` holds exactly at budgets
 $\kappa\geq\mathfrak c$, and `minimum_costs` gives the two minima.
+
+### Ambient circle permutations
+
+**Only the identity extends to the whole plane.** In fact, every
+homeomorphism of $\mathbb C$ taking $P$ onto itself fixes the origin
+and takes each circle $C_i$ onto itself. Even swapping the two largest
+circles is impossible in the plane, although the swap is a homeomorphism
+of $P$.
+
+**Why must the circles be preserved?** In
+[AmbientStabilizer.lean](AmbientStabilizer.lean), parameterize the image
+of one circle and remove the preimage of the origin. This removes at
+most one point, so the remaining parameter space is connected. Off the
+origin, the retraction onto $C_j$ separates points on $C_j$ from all
+others. On the first open set the retraction is nonzero, and on the
+second it differs from the original point. Connectedness puts the
+image in a single circle. Applying this argument to the inverse gives
+a permutation. Theorems `fixes_circles` and `fixes_origin` require only
+$F(P)=P$.
+
+**Why is the permutation trivial?** For the closed disks
+$D_i=\{z:|z-r_i|\le r_i\}$, [AmbientDisks.lean](AmbientDisks.lean)
+proves
+$$
+D_j\subseteq D_i\quad\Longleftrightarrow\quad i\le j.
+$$
+If $D_j$ lies in $D_i$, its right endpoint $2r_j$ must be at most
+$2r_i$, which forces $i\le j$.
+Suppose $F(C_i)=C_{g(i)}$. Maximize $|F(z)-r_{g(i)}|$
+on the compact disk $D_i$. An interior maximizer would have an open
+image neighborhood contained in a closed ball with the maximizing
+point on its boundary. This is impossible. The maximum is therefore
+$r_{g(i)}$. Applying the same argument to the inverse gives
+$F(D_i)=D_{g(i)}$. Thus $g$ preserves and reflects the order on
+$\mathbb N$, whose only order automorphism is the identity.
+
+[AmbientPermutations.lean](AmbientPermutations.lean) proves this for
+arbitrary changes of parameter (`setwise_iff`) and for pointwise
+agreement with `renameMap` (`extendible_iff`). The identity plane map
+witnesses both converses. The theorem `reflection` shows why the two
+conditions on a given map differ. Complex conjugation preserves every
+circle and moves $1+i$.
+
+**What does this cost?** [AmbientCost.lean](AmbientCost.lean) restricts
+the two actions from [PlanarCost.lean](PlanarCost.lean) to the subgroup
+of extendible circle permutations. The candidates and winding map stay
+the same.
+
+| Allowed permutations | Orbit of each all-ones lift | Orbit of each additive section | Minimum alphabet for either |
+|---|---:|---:|---:|
+| All intrinsic permutations | $\mathfrak c$ | $\mathfrak c$ | $\mathfrak c$ |
+| Extendible permutations | $1$ | $1$ | $1$ |
+
+The theorem `budget_gap` identifies exactly when the restriction changes
+feasibility for both problems, namely $1\le\kappa<\mathfrak c$.
+Every candidate is now fixed, so an internal selection exists. A
+one-mark alphabet needs zero bits and an empty alphabet is inadmissible.
+In fact, `many_fixed` proves that at least $\mathfrak c$ invariant
+candidates remain for each problem. The zero-bit bound measures only
+the information needed to break symmetry. It gives no algorithm for
+constructing a section. These costs concern only the action on circle
+labels. They do not classify the induced maps of
+all ambient homeomorphisms that can also change the parametrizations.
 
 ## What do complexity controls measure?
 
@@ -1881,3 +1944,17 @@ new axioms.
 | [SAT padding](sat-padding-axiom-audit.txt) | 15 |
 | [Ranked branches](ranked-branches-axiom-audit.txt) | 24 |
 | [Pigeonhole control](pigeonhole-control-axiom-audit.txt) | 12 |
+
+### Ambient permutation audit
+
+The four modules add **41 entries**, bringing the total to **1,810
+entries across 115 audits**. The new entries use only `propext`,
+`Classical.choice` and `Quot.sound`. The pins and all 111 earlier
+receipts are unchanged.
+
+| Receipt | Entries |
+|---|---:|
+| [Nested disks and their images](ambient-disks-axiom-audit.txt) | 7 |
+| [Extension criteria, swaps and reflection](ambient-permutations-axiom-audit.txt) | 13 |
+| [Setwise preservation of the earring](ambient-stabilizer-axiom-audit.txt) | 9 |
+| [Restricted actions and exact costs](ambient-cost-axiom-audit.txt) | 12 |

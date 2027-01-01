@@ -1,0 +1,7 @@
+'AEC.Earring.Planar.Ambient.disk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Earring.Planar.Ambient.radius_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Earring.Planar.Ambient.real_dist' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Earring.Planar.Ambient.nested' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Earring.Planar.Ambient.rim_dist' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Earring.Planar.Ambient.disk_maps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Earring.Planar.Ambient.disk_image' depends on axioms: [propext, Classical.choice, Quot.sound]
