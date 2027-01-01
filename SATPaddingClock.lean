@@ -15,7 +15,7 @@ theorem appendTimed_spec (xs ys : List α) :
     (appendTimed xs ys).output = xs ++ ys ∧ (appendTimed xs ys).time = xs.length + 1 := by
   induction xs with
   | nil => exact ⟨rfl, rfl⟩
-  | cons x xs ih => simp [appendTimed, ih.1, ih.2, Nat.succ_eq_add_one]
+  | cons x xs ih => simp [appendTimed, ih.1, ih.2]
 
 def pair (n : ℕ) (sign : Bool) : List (Literal Nat) := [(n, sign), (n + 1, sign)]
 
@@ -45,8 +45,8 @@ theorem fresh_clause (next k : ℕ) {c : List (Literal Nat)}
   | succ k ih =>
     simp only [fresh, List.mem_cons] at hc
     rcases hc with rfl | rfl | h
-    · simp [pair] <;> omega
-    · simp [pair] <;> omega
+    · simp [pair]; omega
+    · simp [pair]; omega
     · obtain ⟨len, bounds⟩ := ih (next + 2) h
       exact ⟨len, fun l hl => by have := bounds l hl; omega⟩
 
@@ -77,7 +77,9 @@ theorem constructPadding_spec (f : Raw) (k : ℕ) :
     (constructPadding f k).time = 9 * k + f.clauses.length + 3 := by
   obtain ⟨header, _, time⟩ := fresh_spec f.varCount k
   obtain ⟨clauses, appendTime⟩ := appendTimed_spec f.clauses (fresh f.varCount k).output.2
-  simp only [constructPadding, header, clauses, time, appendTime]
+  refine ⟨header, clauses, ?_⟩
+  change (fresh f.varCount k).time + (appendTimed f.clauses (fresh f.varCount k).output.2).time + 1 = _
+  rw [time, appendTime]
   omega
 
 def padRaw (f : Raw) (k : ℕ) : Timed (Option Raw) :=
@@ -90,8 +92,14 @@ def padRaw (f : Raw) (k : ℕ) : Timed (Option Raw) :=
 
 theorem padRaw_output (f : Raw) (k : ℕ) (out : Raw) :
     (padRaw f k).output = some out ↔ f.WellFormed ∧ out = (constructPadding f k).output := by
-  dsimp only [padRaw]
-  split <;> simp_all [validate_iff, eq_comm]
+  by_cases hv : (validate f).output = true
+  · have wf := (validate_iff f).mp hv
+    have output : (padRaw f k).output = some (constructPadding f k).output := by
+      simp [padRaw, hv]
+    rw [output, Option.some.injEq]
+    exact ⟨fun he => ⟨wf, he.symm⟩, fun he => he.2.symm⟩
+  · have invalid := (validate_iff f).not.mp hv
+    simp [padRaw, hv, invalid]
 
 theorem padRaw_rejects (f : Raw) (k : ℕ) :
     (padRaw f k).output = none ↔ ¬ f.WellFormed := by
@@ -101,9 +109,14 @@ theorem padRaw_rejects (f : Raw) (k : ℕ) :
 theorem padRaw_time (f : Raw) (k : ℕ) : (padRaw f k).time ≤ 2 * f.size + 9 * k + 4 := by
   have hv := validate_time f
   have ht := (constructPadding_spec f k).2.2
-  have hl := list_length_le_size clauseSize f.clauses
+  have hl : f.clauses.length ≤ formulaSize f.clauses := list_length_le_size clauseSize f.clauses
   dsimp only [padRaw, Raw.size]
-  split <;> dsimp <;> omega
+  split
+  · change (validate f).time + (constructPadding f k).time + 1 ≤ _
+    rw [ht]
+    omega
+  · change (validate f).time + 1 ≤ _
+    omega
 
 theorem padding_count (f : Raw) (k : ℕ) (out : Raw) (h : (padRaw f k).output = some out) :
     out.varCount = f.varCount + 2 * k ∧ out.clauses.length = f.clauses.length + 2 * k := by
@@ -198,9 +211,8 @@ theorem padding_models (f : Raw) (k : ℕ) (out : Raw) (h : (padRaw f k).output 
       intro i _
       have h₀ : ¬ f.varCount + 2 * i < f.varCount := by omega
       have h₁ : ¬ f.varCount + 2 * i + 1 < f.varCount := by omega
-      have even : (f.varCount + 2 * i - f.varCount) % 2 = 0 := by omega
       have odd : (f.varCount + 2 * i + 1 - f.varCount) % 2 = 1 := by omega
-      simp [extend, h₀, h₁, even, odd]
+      simp [extend, h₀, h₁, odd]
 
 /-- A satisfying interpretation restricts to a certificate of the declared length. -/
 theorem exists_certificate_iff (f : Raw) (wf : f.WellFormed) :
@@ -248,7 +260,12 @@ theorem writeNat_spec (n : ℕ) (tail : List Bool) :
     (writeNat n tail).output.length = n + 1 + tail.length ∧ (writeNat n tail).time = n + 1 := by
   induction n with
   | zero => simp [writeNat, Nat.add_comm]
-  | succ n ih => simp only [writeNat, List.length_cons, ih.1, ih.2]; omega
+  | succ n ih =>
+    refine ⟨?_, ?_⟩
+    · change (writeNat n tail).output.length + 1 = _
+      rw [ih.1]
+      omega
+    · exact congrArg (· + 1) ih.2
 
 def writeLiteral (l : Literal Nat) (tail : List Bool) : Timed (List Bool) :=
   let r := writeNat l.1 (l.2 :: tail)
@@ -258,7 +275,10 @@ theorem writeLiteral_spec (l : Literal Nat) (tail : List Bool) :
     (writeLiteral l tail).output.length = literalSize l + tail.length ∧
     (writeLiteral l tail).time = literalSize l := by
   obtain ⟨len, time⟩ := writeNat_spec l.1 (l.2 :: tail)
-  simp only [writeLiteral, literalSize, len, time, List.length_cons]
+  refine ⟨?_, congrArg (· + 1) time⟩
+  change (writeNat l.1 (l.2 :: tail)).output.length = _
+  rw [len]
+  simp only [literalSize, List.length_cons]
   omega
 
 def writeList (write : α → List Bool → Timed (List Bool)) :
@@ -278,8 +298,14 @@ theorem writeList_spec (write : α → List Bool → Timed (List Bool)) (weight 
   | nil => simp [writeList, listSize, Nat.add_comm]
   | cons x xs ih =>
     obtain ⟨len, time⟩ := h x (writeList write xs tail).output
-    simp only [writeList, listSize, List.length_cons, len, time, ih.1, ih.2]
-    omega
+    refine ⟨?_, ?_⟩
+    · change (write x (writeList write xs tail).output).output.length + 1 = _
+      rw [len, ih.1]
+      simp only [listSize]
+      omega
+    · change 1 + (write x (writeList write xs tail).output).time +
+        (writeList write xs tail).time = 1 + weight x + listSize weight xs
+      rw [time, ih.2]
 
 def serialize (f : Raw) : Timed (List Bool) :=
   let body := writeList (writeList writeLiteral) f.clauses []
@@ -297,7 +323,9 @@ theorem padding_size (f : Raw) (k : ℕ) (out : Raw) (h : (padRaw f k).output = 
     out.size ≤ f.size + 2 * k + 2 * k * (2 * (f.varCount + 2 * k) + 8) := by
   obtain ⟨_, rfl⟩ := (padRaw_output f k out).mp h
   obtain ⟨header, clauses, _⟩ := constructPadding_spec f k
-  have combine := listSize_append clauseSize f.clauses (fresh f.varCount k).output.2
+  have combine : formulaSize (f.clauses ++ (fresh f.varCount k).output.2) + 1 =
+      formulaSize f.clauses + formulaSize (fresh f.varCount k).output.2 :=
+    listSize_append clauseSize f.clauses (fresh f.varCount k).output.2
   have bound := fresh_size f.varCount k
   unfold Raw.size
   rw [header, clauses]
@@ -313,8 +341,7 @@ def padWire (f : Raw) (k : ℕ) : Timed (Option (List Bool)) :=
 
 theorem padWire_output (f : Raw) (k : ℕ) :
     (padWire f k).output = (padRaw f k).output.map (fun out => (serialize out).output) := by
-  dsimp only [padWire]
-  split <;> rfl
+  cases h : (padRaw f k).output <;> simp [padWire, h]
 
 /-- The full reduction clock includes serialization, with no well-formedness premise. -/
 theorem padWire_time (f : Raw) (k : ℕ) :
