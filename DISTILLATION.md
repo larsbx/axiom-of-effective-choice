@@ -1129,8 +1129,8 @@ concatenation of $p$ and $q$ is homotopic to $r$ relative to its endpoints.
 each edge using the chosen paths. The correction for closing edges
 factors through the endpoint boundary, so it vanishes on cycles.
 This proves inverse maps in degree one using Mathlib path homotopy.
-An identification with Mathlib's categorical singular homology functor
-would require an additional comparison.
+The [categorical comparison](#categorical-singular-homology-in-degree-one)
+identifies this group naturally with Mathlib's integral singular homology.
 
 **Why is a section harder than surjectivity?** The traversal in a chosen
 order gives one lift per sequence. Its definition does not prove that
@@ -1411,6 +1411,83 @@ In particular, **winding_kernel_equiv** identifies the two winding
 kernels as additive groups. These results concern the product subspace
 and explicit singular chain model specified above.
 
+### Categorical singular homology in degree one
+
+**Which comparison is proved?** For every small topological space $X$,
+[CategoricalOne.lean](CategoricalOne.lean) gives an additive equivalence
+from the path presentation to Mathlib's $H_1(X;\mathbb Z)$.
+The declaration `AEC.Singular.Simplex.comparisonIso` assembles these
+equivalences into a natural isomorphism of functors on `TopCat.{0}`.
+Its source maps an edge by postcomposing the path with a continuous map.
+Its target is exactly
+`(AlgebraicTopology.singularHomologyFunctor AddCommGrpCat.{0} 1).obj (AddCommGrpCat.of ℤ)`.
+The comparison itself requires neither a basepoint nor connectedness.
+
+**Where do the signs come from?** In barycentric coordinates $(a,b,c)$
+on the standard triangle, set $t=c+b/2$ and $h=b/2$. The inverse sends
+$(t,h)$ to $(1-t-h,2h,t-h)$. The two slopes use times $u/2$ and
+$(u+1)/2$ along the broken edge. The base uses $u$.
+
+| Omitted vertex | Oriented edge | Contribution |
+|---|---|---|
+| 0 | $1\to2$ | $+q$ |
+| 1 | $0\to2$ | $-r$ |
+| 2 | $0\to1$ | $+p$ |
+
+[SimplexTriangle.lean](SimplexTriangle.lean) checks the parametrizations.
+[SingularFaces.lean](SingularFaces.lean) proves both directions of
+`triangle_iff` and shows that every singular two-simplex supplies a filling.
+[IntegralChains.lean](IntegralChains.lean) evaluates the alternating
+differential on the integer generator of each coproduct summand.
+Thus the categorical boundary $q-r+p$ imposes precisely the relation
+$p+q=r$ used in the path quotient. The one-simplex boundary is target
+minus source.
+
+**Why does this identify all classes?**
+[ReducedComparison.lean](ReducedComparison.lean) constructs inverse maps
+between the reduced path group and Mathlib's `opcycles 1`, the cokernel
+of the degree-two differential. One composite is checked on path
+segments. For the other, precompose with the quotient projection and
+check every singular edge. The vertex map is injective by evaluation
+of zero-simplices. The endpoint identity therefore identifies the
+two kernels. The proof uses `homologyIsKernel` to lift cycles and
+`homologyι_naturality` to check the induced maps. When paths from a
+basepoint to all points are supplied, `hurewicz_simplex` identifies
+the resulting Hurewicz isomorphism on a loop with the class of its
+parametrized singular edge.
+
+**What happens on the earring?** In
+[CategoricalEarring.lean](CategoricalEarring.lean), `bridge` is the
+component on the product subspace. The equation
+`words (bridge x) = integralEquiv x` retains the reading proved in #15.
+The permutation acts by the functor applied to `permute g`.
+For each coordinate $i$, the winding of $x$ is the integer degree of
+the image of $x$ under the functor applied to `coord i`.
+The equivalence `circleEquiv` computes that degree using the winding
+number of a loop. AEC traverses products left to right, while Mathlib's
+endomorphism multiplication uses the reverse order. The proof
+`end_product` records this reversal before passing to integers.
+
+[CategoricalCost.lean](CategoricalCost.lean) transports both the
+all-ones fiber and the space of additive right inverses. A permutation
+acts on a section by reindexing its input and applying the induced
+map to its output. Both directions of each equivalence preserve these
+actions. The section space is inhabited, every orbit in either space
+has cardinality $\mathfrak c$, and for either selection problem
+`Fits` at budget $\kappa$ holds exactly when $\mathfrak c\leq\kappa$.
+In particular there is no permutation-fixed additive section.
+
+**Which interfaces were missing?** At the pinned
+[Mathlib revision](https://github.com/leanprover-community/mathlib4/tree/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicTopology/SingularHomology),
+the singular homology files provide the functors, homotopy invariance
+and a degree-zero calculation. We found no supplied degree-one
+comparison with this path quotient, loop-generator Hurewicz formula
+or integral circle degree on the categorical object. The local proofs
+above supply these interfaces. They use the existing simplicial
+coproduct and kernel APIs. No compatibility hypothesis is left for
+the earring. Higher degrees, other coefficient objects and a homeomorphism
+to the planar earring remain outside this comparison.
+
 ## What the audit shows
 
 The original executable fragment started from [#3 at 80823d7](https://github.com/larsbx/axiom-of-effective-choice/commit/80823d7f7342e4037462d83ac75901630777f763). The Lean 4.36.0 and Mathlib pins are unchanged. The old 56 declarations retain their receipts.
@@ -1639,3 +1716,21 @@ The other 116 entries, including both injectivity theorems, also use
 specific to AEC is postulated. The construction uses classical choices
 and an ultrafilter, so this proof gives no executable procedure for
 producing a contraction.
+
+### Categorical comparison audit
+
+The seven additional audits bring the total to **1,622 entries across
+103 audits**. The toolchain and Mathlib commit remain unchanged.
+
+| Receipts | Entries |
+|---|---:|
+| [Triangle coordinates](simplex-triangle-axiom-audit.txt) and [singular faces](singular-faces-axiom-audit.txt) | 28 |
+| [Integral generators](integral-chains-axiom-audit.txt) and [reduced chains](reduced-comparison-axiom-audit.txt) | 32 |
+| [Degree one and naturality](categorical-one-axiom-audit.txt) | 23 |
+| [Earring and circle comparison](categorical-earring-axiom-audit.txt) | 26 |
+| [Splittings and selection costs](categorical-cost-axiom-audit.txt) | 13 |
+
+Of the 122 new entries, `coeff` uses only `propext`. The other 121 use
+`propext`, `Classical.choice` and `Quot.sound`. The audit replays the
+existing 96 fixtures unchanged and compares the new declarations with
+their recorded output. No new axiom or computational oracle is used.

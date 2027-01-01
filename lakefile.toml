@@ -1,5 +1,5 @@
 name = "aec"
-defaultTargets = ["AEC", "Quantitative", "EvidenceGap", "Authorized", "AuthorizedExamples", "FiniteDecoder", "Supplier", "SupplierControls", "CardinalInformation", "Impossibility", "ExtensionSplitting", "FreeUltrafilter", "WildOrbit", "EarringWords", "Winding", "WildHomology", "WildExtension", "GradeExamples", "TailWords", "KernelEquations", "RankOne", "AdditiveSection", "SingularTriangle", "SingularOne", "HurewiczOne", "EarringSpace", "EarringComparison", "GeometricWinding", "NestedLoops", "GeometricSection", "WindingComparison", "WordTraversal", "FiniteProjections", "ProjectionBounds", "BouquetCover", "TurnLift", "FiniteFreeness", "Excursions", "ExcursionWords", "QuietLoops", "ExcursionBounds", "GeometricComparison", "GeometricCost", "FiniteFillings", "UniformFillings", "VisitTurns", "VisitOrder", "OrderedReading", "Ramps", "Straightening", "Cancellation", "ParabolicBand", "BandSupport", "DiagramTiles", "Noncrossing", "TileProjection", "ControlledDiagrams", "FullComparison", "ComplexAEC", "ExactKernel", "ExactAEC", "ExactComplex", "RootCertificates", "CoverageKernel", "Coverage", "CoverageFixtures", "CoverageControls", "Kronecker", "PrimitiveShift", "GeneralCover", "Generate", "GeneralControls", "FastArithmetic", "FastProposal", "FastGenerate", "FastControls", "SpanSolve", "Relations", "RationalFactors", "AdaptiveCover", "AdaptiveGenerate", "AdaptiveControls", "Radix", "Separate", "Recover", "GridFree", "Direct", "Work", "RadixControls", "BitRoot", "BitFraction", "BitGenerate", "BitCost", "BitSound", "BitSelect", "BitControls"]
+defaultTargets = ["AEC", "Quantitative", "EvidenceGap", "Authorized", "AuthorizedExamples", "FiniteDecoder", "Supplier", "SupplierControls", "CardinalInformation", "Impossibility", "ExtensionSplitting", "FreeUltrafilter", "WildOrbit", "EarringWords", "Winding", "WildHomology", "WildExtension", "GradeExamples", "TailWords", "KernelEquations", "RankOne", "AdditiveSection", "SingularTriangle", "SingularOne", "HurewiczOne", "EarringSpace", "EarringComparison", "GeometricWinding", "NestedLoops", "GeometricSection", "WindingComparison", "WordTraversal", "FiniteProjections", "ProjectionBounds", "BouquetCover", "TurnLift", "FiniteFreeness", "Excursions", "ExcursionWords", "QuietLoops", "ExcursionBounds", "GeometricComparison", "GeometricCost", "FiniteFillings", "UniformFillings", "VisitTurns", "VisitOrder", "OrderedReading", "Ramps", "Straightening", "Cancellation", "ParabolicBand", "BandSupport", "DiagramTiles", "Noncrossing", "TileProjection", "ControlledDiagrams", "FullComparison", "SimplexTriangle", "IntegralChains", "SingularFaces", "ReducedComparison", "CategoricalOne", "CategoricalEarring", "CategoricalCost", "ComplexAEC", "ExactKernel", "ExactAEC", "ExactComplex", "RootCertificates", "CoverageKernel", "Coverage", "CoverageFixtures", "CoverageControls", "Kronecker", "PrimitiveShift", "GeneralCover", "Generate", "GeneralControls", "FastArithmetic", "FastProposal", "FastGenerate", "FastControls", "SpanSolve", "Relations", "RationalFactors", "AdaptiveCover", "AdaptiveGenerate", "AdaptiveControls", "Radix", "Separate", "Recover", "GridFree", "Direct", "Work", "RadixControls", "BitRoot", "BitFraction", "BitGenerate", "BitCost", "BitSound", "BitSelect", "BitControls"]
 
 [[require]]
 name = "mathlib"
@@ -293,3 +293,24 @@ name = "ControlledDiagrams"
 
 [[lean_lib]]
 name = "FullComparison"
+
+[[lean_lib]]
+name = "SimplexTriangle"
+
+[[lean_lib]]
+name = "IntegralChains"
+
+[[lean_lib]]
+name = "SingularFaces"
+
+[[lean_lib]]
+name = "ReducedComparison"
+
+[[lean_lib]]
+name = "CategoricalOne"
+
+[[lean_lib]]
+name = "CategoricalEarring"
+
+[[lean_lib]]
+name = "CategoricalCost"
