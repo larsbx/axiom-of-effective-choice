@@ -1,0 +1,20 @@
+'AEC.Complexity.SAT.Binary.Compact.Linear.trim' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.Compact.Linear.trim_time' depends on axioms: [propext]
+'AEC.Complexity.SAT.Binary.Compact.Linear.trim_empty' depends on axioms: [propext, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.Linear.trim_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.Linear.trim_fixed' depends on axioms: [propext]
+'AEC.Complexity.SAT.Binary.Compact.Linear.compareWith' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.Compact.Linear.compare_time' depends on axioms: [propext]
+'AEC.Complexity.SAT.Binary.Compact.Linear.compare_step' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.Compact.Linear.compare_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.Linear.clause' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.Compact.Linear.body' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.Compact.Linear.validate' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.Compact.Linear.validate_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.Linear.validate_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.Linear.clause_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.Linear.body_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.Linear.validate_linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.Linear.source' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.Linear.source_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.Linear.source_time' depends on axioms: [propext, Classical.choice, Quot.sound]

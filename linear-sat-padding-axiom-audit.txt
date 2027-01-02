@@ -1,0 +1,22 @@
+'AEC.Complexity.SAT.Binary.Compact.Linear.markers' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.Compact.Linear.markers_spec' depends on axioms: [propext, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.Linear.build' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.Compact.Linear.build_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.Linear.expand' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.Linear.expand_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.Linear.expand_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.Linear.invalid_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.Linear.expand_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.Linear.expand_tight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.Linear.Limit' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.Compact.Linear.prepare' depends on axioms: [propext]
+'AEC.Complexity.SAT.Binary.Compact.Linear.prepare_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.Linear.fits' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.Compact.Linear.fits_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.Linear.bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.Linear.bounded_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.Linear.bounded_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.Linear.refusal_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.Linear.admitted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.Linear.invalid_linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.Linear.bounded_tight' depends on axioms: [propext, Classical.choice, Quot.sound]
