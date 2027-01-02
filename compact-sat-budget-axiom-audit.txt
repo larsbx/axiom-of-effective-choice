@@ -1,0 +1,12 @@
+'AEC.Complexity.SAT.Binary.Compact.widthBudget' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.Compact.width_budget' depends on axioms: [propext, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.width_growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.wire_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.compactCost' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.Compact.compact_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.compactUniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.spike_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.wide' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.Compact.wide_clause' depends on axioms: [propext, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.wide_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.validation_control' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1775,6 +1775,72 @@ eventually polynomial production time also rules out `Uniform` and
 zero extension, the cap boundary, a refused request for `2^128` pairs,
 malformed data, successful direct checking and a substituted request.
 
+### How much do the fresh binary indices cost?
+
+[CompactSATSize.lean](CompactSATSize.lean) computes the exact length
+`L` of every successful output. Let `a` be the original variable count
+and `w` the length of its stored word. Define `d(0) = 0` and
+`d(t) = 1 + floor(log₂ t)` for positive integers. The final count
+occupies `W = max(w, d(a + 2k))` digits. This maximum matters because
+the incrementer preserves high zeros.
+
+Each of the `2k` fresh indices occurs in two clauses, and each digit
+takes two wire bits. The total number `D` of digits before duplication
+and framing has a closed form. Lean proves the following identities by
+accounting for each carry at a power of two.
+
+```text
+D = (a + 2k) W + 2^w − a w − 2^W
+L = s + 2(W − w) + 16k + 4D
+```
+
+For example, one pair added to a count stored in three bits adds 40
+wire bits when the count is zero. Starting at seven adds 46 bits,
+since the second index and the new count cross the three-bit boundary.
+
+The estimate `2k W` overcounts `D` by at most `4k`. Writing
+`B = s + 2(W − w)`, the proved bounds are
+
+```text
+B + max(16k, 8k W) ≤ L ≤ B + 8k W + 16k.
+```
+
+Thus the total size is Θ(`s + k(1 + W)`). For the empty CNF requesting
+`2^m` pairs, the exact length is `8·2^m·(m + 2) + 2m + 10`.
+At `m = 8`, eleven input bits produce 20,506 output bits.
+
+[CompactSATTime.lean](CompactSATTime.lean) also counts the work of
+preparing the request list. A carry clears low one bits and a borrow
+sets low zero bits. Tracking the number of ones makes these costs
+telescope. In particular, for a cap `b ≥ k`, the decoder's step count
+plus the number of ones in the request is `5k + r + 2`, with one
+extra step if `b = k`. For `k > b`, the whole refusal takes at most
+`5b + r + 6` steps and skips the source.
+
+Let `V` be the number of original literal occurrences times `w`.
+Every comparison scans the count word. On successful runs, Lean bounds
+the reference padding clock and the full capped clock as follows.
+
+| Operation | Lower bound | Upper bound |
+|---|---|---|
+| Reference expansion after request preparation | `V + L` | `V + 4L + 8` |
+| Capped producer including request preparation | `r + V + L` | `r + V + 4L + 14` |
+
+The full cost is Θ(`r + V + L`). The empty-CNF family exhibits the
+logarithmic cost of index digits. A second family isolates validation.
+Store one in `m + 1` bits and repeat variable zero `m` times in one
+clause. Request zero pairs. The output is the unchanged `5m + 6` bit
+wire, yet `V = m(m + 1)`. A linear bound in the input and output
+lengths alone would fail for this checker.
+
+[CompactSATBudget.lean](CompactSATBudget.lean) gives the same capped
+producer a second AEC `Uniform` grade. For `n = s + r` and
+`H = max(n, d(2b)) + 1`, its all-input production allowance is
+`n(n+2) + 3n + 49b + 8bH + 14`. This replaces the earlier quadratic
+dependence on the cap with a binary-width term and covers overflow,
+invalid input and successful output. The replay and workspace charges
+use the same conventions as above.
+
 ### Ranked marks cost more on parallel branches
 
 [RankedBranches.lean](RankedBranches.lean) builds the directed graph with

@@ -1,0 +1,19 @@
+'AEC.Complexity.SAT.Binary.Compact.ones' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.Compact.ones_le' depends on axioms: [propext, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.increment_cost' depends on axioms: [propext, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.fresh_cost' depends on axioms: [propext, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.borrow_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.decode_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.decode_overflow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.refusal_linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.compare_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.literals' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.Compact.clause_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.validation_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.expand_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.comparisonWork' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.Compact.expand_tight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.ones_value' depends on axioms: [propext, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.admitted_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.bounded_tight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.invalid_time' depends on axioms: [propext, Classical.choice, Quot.sound]
