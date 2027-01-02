@@ -1713,6 +1713,68 @@ certificate. The clock counts primitive bit and list steps in the
 displayed model. Pair requests are explicit, so the input size includes
 the number of pairs the reduction must write.
 
+### What if one binary word requests all the pairs?
+
+[CompactSAT.lean](CompactSAT.lean) supplies two bit strings separately.
+The SAT wire has length `s`, the little-endian request has length `r` and
+value `k`, and the input size is `n = s + r`. Empty and zero-extended
+requests are legal. The reference operation `expand` asks the existing
+padder for exactly `k` pairs. Its clock measures that pad call, excluding
+the cost of preparing its list argument.
+
+Every successful output has at least **`s + 16*k` bits**. Each pair adds
+two clauses with four literals. Even with no reference digits, the list
+markers, terminators and signs cost 16 bits. The count field never shrinks.
+The writer pays for every bit. Conversely, `k < 2^r`, so substituting
+`2^r - 1` for `k` in the preceding padding clock gives an upper bound
+even on malformed inputs.
+
+The empty CNF takes two bits. Requesting `2^m` pairs takes another
+`m + 1` bits. Lean proves this source accepts the empty assignment,
+expansion succeeds and the resulting wire needs at least `2 + 16*2^m`
+bits. For every coefficient, degree and cutoff there is an index beyond
+the cutoff with `c*(m + 3)^d < 2^m`. This obstruction comes from the
+specified output format and says nothing about the hardness of deciding SAT.
+
+[CompactSATContracts.lean](CompactSATContracts.lean) gives two choices
+for a consumer. Write `P(s,k)` for the padding clock in the table above.
+
+| Contract | Result | Production clock bound |
+|---|---|---|
+| Bounded, with pair cap `b` | `0` for overflow, `10` for invalid input, `11` followed by the full wire on success | `(b+1)*(n+4) + P(n,b) + 3` |
+| Succinct | A framed request followed by the unchanged source | `2*r + 1 + s` |
+
+The cap counts pairs. The decoder takes at most `b+1` binary predecessor
+steps and refuses exactly when `k > b`, before parsing the source. Refusal
+costs at most `(b+1)*(r+4)+2`. It carries no SAT verdict. Within the cap,
+the success payload agrees bit for bit with the reference, and checked
+satisfiability is preserved. The clock is polynomial for a fixed or
+polynomially bounded cap. A large cap incurs its own cost.
+
+The descriptor round-trips both input fields, including zero extensions.
+It defers validation of the source. For any descriptor wire of length
+`w` and proposed assignment of length `a`, the direct checker costs at
+most `w + (2*w+a+1)*(w+a+2) + 8`. It checks the original assignment.
+An accepted assignment exists exactly when the descriptor decodes and
+its expansion has an accepted assignment. Materializing the expanded
+formula or assignment still incurs its full size.
+
+[CompactSATGrades.lean](CompactSATGrades.lean) treats the response wire
+as the AEC witness. The verifier replays the operation and compares every
+bit, stopping by the end of the expected response even on an oversized
+proposal. For production bound `C`, the two `Uniform` constructions allow
+`C` witness bits, zero auxiliary evidence bits, `2*C+1` verification steps
+and `C` production steps. Workspace is a model charge of one cell per step
+plus the buffered response, bounded by `2*C`. These are bounds in the
+displayed machine model, without a claim about compiler or heap behavior.
+
+For the explicit task even `Pointwise` fails under an eventually polynomial
+witness budget. Under a charge of at least one step per emitted bit,
+eventually polynomial production time also rules out `Uniform` and
+`ByLength` producers, regardless of advice allowance. The controls cover
+zero extension, the cap boundary, a refused request for `2^128` pairs,
+malformed data, successful direct checking and a substituted request.
+
 ### Ranked marks cost more on parallel branches
 
 [RankedBranches.lean](RankedBranches.lean) builds the directed graph with

@@ -1,0 +1,16 @@
+'AEC.Complexity.SAT.Binary.Compact.Request' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.Compact.Request.size' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.Compact.expand' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.expand_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.value_bound' depends on axioms: [propext, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.increment_width' depends on axioms: [propext, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.fresh_floor' depends on axioms: [propext, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.construct_floor' depends on axioms: [propext, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.explicit_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.padBound' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.Compact.padBound_mono' depends on axioms: [propext, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.expand_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.spike' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.Compact.spike_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.exponential' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.beats_polynomial' depends on axioms: [propext, Classical.choice, Quot.sound]
