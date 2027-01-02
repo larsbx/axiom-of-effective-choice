@@ -1,6 +1,6 @@
 'AEC.Complexity.SAT.Binary.Compact.Linear.trim' does not depend on any axioms
 'AEC.Complexity.SAT.Binary.Compact.Linear.trim_time' depends on axioms: [propext]
-'AEC.Complexity.SAT.Binary.Compact.Linear.trim_empty' depends on axioms: [propext, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.Linear.trim_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
 'AEC.Complexity.SAT.Binary.Compact.Linear.trim_value' depends on axioms: [propext, Classical.choice, Quot.sound]
 'AEC.Complexity.SAT.Binary.Compact.Linear.trim_fixed' depends on axioms: [propext]
 'AEC.Complexity.SAT.Binary.Compact.Linear.compareWith' does not depend on any axioms
