@@ -32,6 +32,9 @@ audit BinarySATPadding binary-sat-padding-axiom-audit.txt
 audit CompactSAT compact-sat-axiom-audit.txt
 audit CompactSATContracts compact-sat-contracts-axiom-audit.txt
 audit CompactSATGrades compact-sat-grades-axiom-audit.txt
+audit CompactSATSize compact-sat-size-axiom-audit.txt
+audit CompactSATTime compact-sat-time-axiom-audit.txt
+audit CompactSATBudget compact-sat-budget-axiom-audit.txt
 audit FiniteDecoder finite-decoder-axiom-audit.txt
 audit Supplier supplier-axiom-audit.txt
 audit SupplierControls supplier-controls-axiom-audit.txt
