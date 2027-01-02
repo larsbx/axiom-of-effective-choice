@@ -39,6 +39,11 @@ audit LinearSATValidation linear-sat-validation-axiom-audit.txt
 audit LinearSATPadding linear-sat-padding-axiom-audit.txt
 audit LinearSATGrades linear-sat-grades-axiom-audit.txt
 lean -j 2 --run LinearSATReplay.lean
+lean -j 2 --run SATBenchmark.lean smoke > "$tmp/sat-full.txt"
+bash benchmarks/sat/build.sh "$tmp/satBench"
+"$tmp/satBench" smoke > "$tmp/sat-native.txt"
+diff -u "$tmp/sat-full.txt" "$tmp/sat-native.txt"
+python3 benchmarks/sat/run.py "$tmp/satBench" benchmarks/sat/results --verify
 audit FiniteDecoder finite-decoder-axiom-audit.txt
 audit Supplier supplier-axiom-audit.txt
 audit SupplierControls supplier-controls-axiom-audit.txt
