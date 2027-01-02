@@ -29,6 +29,9 @@ audit BinarySATWire binary-sat-wire-axiom-audit.txt
 audit BinarySATArithmetic binary-sat-arithmetic-axiom-audit.txt
 audit BinarySATChecker binary-sat-checker-axiom-audit.txt
 audit BinarySATPadding binary-sat-padding-axiom-audit.txt
+audit CompactSAT compact-sat-axiom-audit.txt
+audit CompactSATContracts compact-sat-contracts-axiom-audit.txt
+audit CompactSATGrades compact-sat-grades-axiom-audit.txt
 audit FiniteDecoder finite-decoder-axiom-audit.txt
 audit Supplier supplier-axiom-audit.txt
 audit SupplierControls supplier-controls-axiom-audit.txt
