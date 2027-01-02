@@ -1901,6 +1901,59 @@ the zero-pair example with 512 repeated literals falls from 268,829 to
 in the constructor model. The replay also exercises a request for
 `2^128` pairs on both refusal and invalid-source paths.
 
+### How do the SAT clocks compare with native execution?
+
+On the repeated-reference family with 2,048 literals, the linear
+validator ran **282 times faster** at the median. The whole capped
+producer ran **30.4 times faster**. The difference matters because the
+producer also parses, constructs and writes the formula. Both producers
+emitted the same 10,248-bit response including its tag.
+
+The [benchmark](benchmarks/sat/README.md) used native Lean 4.36.0 on
+one logical CPU of a shared Linux VM. Each entry compares the original
+and linear implementations in that order. Times are medians of nine
+warm batches per arm. Memory is median first-call growth in the Linux
+process resident high-water mark, measured in a fresh worker for each
+sample. The [summary](benchmarks/sat/results/summary.csv) also gives
+absolute peaks and timing quartiles.
+
+| Workload | Modeled steps, original → linear | Wall time in µs, original → linear | Peak growth in KiB, original → linear |
+|---|---:|---:|---:|
+| Validate 512 references, 513-bit count | 263,683 → 1,541 | 2,539 → 26.3 | 52 → 28 |
+| Validate 2,048 references, 2,049-bit count | 4,200,451 → 6,149 | 27,673 → 98.2 | 220 → 124 |
+| Validate one reference, 4,097-bit count | 4,102 → 4,103 | 35.4 → 52.7 | 188 → 188 |
+| Pad 2,048 references, 2,049-bit count, zero pairs | 4,220,957 → 26,654 | 29,993 → 987 | 96 → 64 |
+| Pad 2,048 references, one-bit count, zero pairs | 18,461 → 16,414 | 605 → 637 | 64 → 64 |
+| Emit 8,192 pairs from the empty CNF | 1,220,672 → 1,187,932 | 49,964 → 37,973 | 25,728 → 25,728 |
+| Reject truncated source requesting 4,096 pairs | 20,502 → 22 | 302 → 0.297 | 2,364 → 0 |
+| Refuse 8,192 pairs at cap 4,096 | 20,497 → 17 | 228 → 0.180 | 316 → 0 |
+
+The model predicts where the optimization helps. The repeated count
+scans disappear. When only one reference needs checking, preparing a
+private count can instead cost more. On the one-bit padding control
+the timing quartiles overlap despite the lower step count. On large
+successful expansions both arms still write every index. The 8,192-pair
+case grew the peak by the same amount in both arms. A zero in the last
+column means the previous process peak was not exceeded.
+
+For a concrete grade comparison, take the 2,048-literal wide count
+with cap zero. The following charges are checked before timing.
+
+| Resource | Original charge / limit | Linear charge / limit |
+|---|---:|---:|
+| Production steps | 4,220,957 / 105,031,760 | 26,654 / 40,997 |
+| Response bits | 10,248 / 105,031,760 | 10,248 / 10,248 |
+| Replay steps | 4,231,206 / 210,063,521 | 36,903 / 51,246 |
+| Workspace cells | 4,231,205 / 210,063,520 | 36,902 / 51,245 |
+
+All 20 cases agreed on outputs and respected their applicable bounds.
+The grade charges one workspace cell per production step plus the
+buffered response. It does not predict peak live bytes. The measured
+times also include Lean's clock instrumentation and result release.
+The [raw batches](benchmarks/sat/results/samples.csv) record a particular
+machine run. CI rechecks the clocks, grades, output equality and summary
+arithmetic without requiring the same timing on another host.
+
 ### Ranked marks cost more on parallel branches
 
 [RankedBranches.lean](RankedBranches.lean) builds the directed graph with
