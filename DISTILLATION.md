@@ -1841,6 +1841,66 @@ dependence on the cap with a binary-width term and covers overflow,
 invalid input and successful output. The replay and workspace charges
 use the same conventions as above.
 
+### Can we remove the repeated count scans?
+
+Yes. [LinearSATValidation.lean](LinearSATValidation.lean) prepares a
+comparison copy of the count once, removing only redundant high zeros.
+The original formula remains intact for serialization. Every nonempty
+suffix of the prepared word contains a one. When a reference ends first,
+that fact settles the comparison in one step. If the count ends first,
+the remaining reference digits still matter, including possible high
+zeros. A reference of length `j` takes exactly `j + 1` comparison steps.
+
+Lean proves agreement with the original validator for every formula.
+For a parsed formula of wire size `s`, the new validation clock lies
+between `s/2` and `s`. The complete source operation, including parsing
+and framing checks, costs at most `2s + 3` on any input. An empty clause
+can pass validation. It still cannot be satisfied.
+
+[LinearSATPadding.lean](LinearSATPadding.lean) uses this validator in
+`Compact.Linear.expand` and `Compact.Linear.bounded`. Prepare the fixed
+program cap with `Linear.prepare`, at a one-time cost of its supplied
+bit length plus one. The producer checks the binary request against
+that prepared cap before reading the source. Within the cap, it validates
+the source before constructing any pair markers. On success, doubling
+the marker list costs exactly `2r + k + 1` minus the number of ones in
+the request. The original writer then reproduces the reference output
+bit for bit, including the original zero extensions.
+
+| Operation or result | Lower bound | Upper bound |
+|---|---|---|
+| Successful uncapped expansion, including markers | `2r + L` | `2r + 4L + 9` |
+| Successful capped production, including tags | `3r + L + 4` | `3r + 4L + 13` |
+| Overflow, including malformed sources | `r + 3` | `r + 3` |
+| Within cap, invalid source | | `r + 2s + 8` |
+
+Here `r` counts the supplied request bits and `L` counts the explicit
+padded formula bits before the two-bit tag. Successful production is
+Θ(`r + L`), since `L` includes at least the original `s` bits. The exact
+length and logarithmic fresh-index cost above still apply. The old
+producer remains available for comparison. The two producers agree on
+every response, and their AEC tasks are equal.
+
+[LinearSATGrades.lean](LinearSATGrades.lean) gives the optimized
+producer a `Uniform` grade. Write `n = s + r`, `b` for the fixed cap
+and `H = max(n, d(2b)) + 1`. The separate allowances are
+
+| Resource | Bound |
+|---|---|
+| Production time `T` | `4n + 45b + 8bH + 13` |
+| Witness bits `R`, including tags | `n + 20b + 8bH + 2` |
+| Auxiliary evidence bits | `0` |
+| Verification time, even for an oversized proposal | `T + R + 1` |
+| Workspace charge | `T + R` |
+
+The time allowance falls by exactly `n² + n + 4b + 1` from the preceding
+grade. The proof separates this budget improvement from the actual clock
+on an individual input. In the [differential replay](LinearSATReplay.lean),
+the zero-pair example with 512 repeated literals falls from 268,829 to
+6,686 steps. With zero literals it rises from 29 to 30. These are steps
+in the constructor model. The replay also exercises a request for
+`2^128` pairs on both refusal and invalid-source paths.
+
 ### Ranked marks cost more on parallel branches
 
 [RankedBranches.lean](RankedBranches.lean) builds the directed graph with

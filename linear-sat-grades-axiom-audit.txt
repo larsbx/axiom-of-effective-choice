@@ -1,0 +1,12 @@
+'AEC.Complexity.SAT.Binary.Compact.Linear.same_task' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.Linear.timeBudget' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.Compact.Linear.responseBudget' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.Compact.Linear.improves' depends on axioms: [propext, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.Linear.all_inputs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.Linear.evidenceBudget' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.Compact.Linear.productionBudget' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.Compact.Linear.replay_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.Linear.uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.Linear.wide_control' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AEC.Complexity.SAT.Binary.Compact.Linear.comparison_controls' does not depend on any axioms
+'AEC.Complexity.SAT.Binary.Compact.Linear.request_controls' depends on axioms: [propext, Classical.choice, Quot.sound]

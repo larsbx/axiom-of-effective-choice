@@ -35,6 +35,10 @@ audit CompactSATGrades compact-sat-grades-axiom-audit.txt
 audit CompactSATSize compact-sat-size-axiom-audit.txt
 audit CompactSATTime compact-sat-time-axiom-audit.txt
 audit CompactSATBudget compact-sat-budget-axiom-audit.txt
+audit LinearSATValidation linear-sat-validation-axiom-audit.txt
+audit LinearSATPadding linear-sat-padding-axiom-audit.txt
+audit LinearSATGrades linear-sat-grades-axiom-audit.txt
+lean -j 2 --run LinearSATReplay.lean
 audit FiniteDecoder finite-decoder-axiom-audit.txt
 audit Supplier supplier-axiom-audit.txt
 audit SupplierControls supplier-controls-axiom-audit.txt
